@@ -1,0 +1,32 @@
+@font-face{font-family:"Archivo X";font-style:normal;font-weight:100 900;font-stretch:125%;font-display:swap;src:url("@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2") format("woff2")}
+
+.depot{--n:1px;--rail:30px;position:relative;overflow:hidden;height:calc(100vh - 62px);height:calc(100svh - 62px);min-height:320px;max-height:1200px;scroll-margin-top:62px;background:#e27657;color:#fff;font-family:"Manrope Variable",var(--sans)}
+.depot+.depot{border-top:1px solid #f6ede155}
+.depot canvas{position:absolute;inset:0;width:100%;height:100%;z-index:2;opacity:0;transition:opacity .6s}
+.depot.ready canvas{opacity:1}
+.depot-word{position:absolute;left:0;right:0;bottom:0;z-index:1;white-space:nowrap;color:#f6ede1;font-family:"Archivo X",var(--sans);font-weight:900;font-stretch:125%;letter-spacing:-.035em;line-height:1;pointer-events:none}
+.depot-word span{display:inline-block;font-size:11vw;line-height:1}
+.depot-pill{position:absolute;z-index:4;right:calc(34 * var(--n));top:calc(var(--rail) + 26 * var(--n));height:max(26px,calc(30 * var(--n)));padding:0 calc(14 * var(--n));display:flex;align-items:center;border:1px solid #ffffffd9;border-radius:999px;font:800 max(11px,calc(10 * var(--n)))/1 "Manrope Variable",var(--sans);letter-spacing:.22em;text-transform:uppercase;pointer-events:none;transition:opacity .25s}
+.depot-eyebrow{position:absolute;z-index:4;left:calc(35 * var(--n));bottom:calc(14 * var(--n));font:800 max(11px,calc(10 * var(--n)))/1 "Manrope Variable",var(--sans);letter-spacing:.24em;text-transform:uppercase;pointer-events:none}
+
+.depot-card{--c:1px;position:absolute;z-index:3;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:0 calc(42 * var(--c));pointer-events:none;opacity:0;transition:opacity .28s ease-out}
+.depot-card.on{opacity:1;transition-delay:.15s}
+.depot-card>*{animation:card-in .38s cubic-bezier(.22,1,.36,1) both}
+.depot-card>:nth-child(1){animation-delay:.15s}.depot-card>:nth-child(2){animation-delay:.21s}.depot-card>:nth-child(3){animation-delay:.27s}.depot-card>:nth-child(4){animation-delay:.33s}
+@keyframes card-in{from{opacity:0;transform:translateY(calc(10 * var(--c)))}}
+.depot-card .eb{font-weight:800;font-size:max(11px,calc(12 * var(--c)));line-height:1.2;letter-spacing:.24em;text-transform:uppercase}
+.depot-card h3{margin:calc(12 * var(--c)) 0 0;font:800 max(18px,calc(40 * var(--c)))/1.05 "Manrope Variable",var(--sans);letter-spacing:-.035em;color:#fff}
+.depot em{font-family:"Instrument Serif",var(--serif);font-style:italic;font-weight:400;font-size:1.08em;color:#f0653f}
+.depot-card p{margin:calc(10 * var(--c)) 0 0;max-width:calc(440 * var(--c));font-weight:500;font-size:max(11px,calc(16 * var(--c)));line-height:1.4;color:#ffffffe0}
+.depot-action{pointer-events:auto;display:inline-flex;align-items:center;margin-top:max(5px,calc(12 * var(--c)));min-height:24px;padding:max(4px,calc(7 * var(--c))) calc(16 * var(--c));border-radius:999px;background:#f0653f;color:#fff;font-weight:800;font-size:max(11px,calc(13 * var(--c)));text-decoration:none}
+.depot-card.tight h3{font-size:16px;margin-top:4px}.depot-card.tight p{margin-top:4px;line-height:1.25}.depot-card.tight .eb{display:none}
+
+.depot.failed{height:auto;max-height:none;padding:24px}
+.depot.failed canvas,.depot.failed .depot-word,.depot.failed .depot-pill,.depot.failed .depot-eyebrow,.depot.failed .depot-card{display:none}
+.depot-list{list-style:none;padding:0;margin:0;display:grid;gap:12px}.depot-list li{background:#1a1d2b;border-radius:6px;padding:18px}
+@media(prefers-reduced-motion:reduce){.depot canvas,.depot-card,.depot-pill{transition:none}.depot-card>*{animation:none}}
+.depot-menu{position:absolute;z-index:5;left:12px;top:calc(var(--rail) + 14px)}
+.depot-menu button{position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;white-space:nowrap}
+.depot-menu button:focus-visible{width:auto;height:auto;opacity:1;padding:8px 12px;border:0;border-radius:4px;background:#1a1d2b;color:#fff}
+.depot.portrait .depot-pill{top:calc(var(--rail) + 76px)}
+.depot-card.tight{padding:0 14px}.depot-card.tight p{max-width:none}.depot-card.tight .depot-action{margin-top:4px}

@@ -1,0 +1,49 @@
+import { lazy, Suspense, useEffect } from 'react';
+import { HashRouter, MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
+import Toasts from './components/common/Toasts';
+import Navbar from './components/navigation/Navbar';
+import Auth from './pages/Authentication/Auth';
+import Dashboard from './pages/Dashboard/Dashboard';
+import Home from './pages/Home/Home';
+import { useStore } from './store/useStore';
+
+const Builder = lazy(() => import('./pages/Builder/Builder'));
+const Templates = lazy(() => import('./pages/Templates/Templates'));
+
+function Pages() {
+  const location = useLocation();
+  useEffect(() => {
+    // Links to a homepage section do their own scrolling.
+    if (!(location.state as { section?: string } | null)?.section) window.scrollTo(0, 0);
+  }, [location.pathname]); // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <main key={location.pathname} className="page">
+      <Suspense fallback={<div className="center"><span className="spinner" aria-label="Loading" /></div>}>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/templates" element={<Templates />} />
+          <Route path="/builder" element={<Builder />} />
+          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/login" element={<Auth mode="login" />} />
+          <Route path="/signup" element={<Auth mode="signup" />} />
+          <Route path="*" element={<Home />} />
+        </Routes>
+      </Suspense>
+    </main>
+  );
+}
+
+// Sandboxed artifact hosts do not pass "#/path" addresses through, so routes stay in memory there.
+const Router = 'claude' in window ? MemoryRouter : HashRouter;
+
+export default function App() {
+  const theme = useStore((s) => s.theme);
+  useEffect(() => { document.documentElement.dataset.theme = theme; }, [theme]);
+  return (
+    <Router>
+      <Navbar />
+      <Pages />
+      <Toasts />
+    </Router>
+  );
+}

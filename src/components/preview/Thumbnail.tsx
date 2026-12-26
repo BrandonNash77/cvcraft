@@ -1,0 +1,50 @@
+import { useEffect, useRef, useState } from 'react';
+import { renderPdf } from '../../services/pdf';
+import type { CVDocument } from '../../types/cv';
+import { defaultDesign, sampleData } from '../../utils/cv';
+import { getTemplate } from '../templates/meta';
+import { drawPage } from './draw';
+
+const cache = new Map<string, Promise<HTMLCanvasElement>>();
+const sample = sampleData();
+
+export const sampleCV = (id: string): CVDocument => {
+  const t = getTemplate(id);
+  return { id: `sample-${id}`, name: `${t.name} sample`, updatedAt: 0, data: sample, design: { ...defaultDesign(id, t.primary, t.secondary, t.font), margin: 36 } };
+};
+
+/** First page of a CV, rendered when it scrolls into view. */
+export default function Thumbnail({ cv, templateId }: { cv?: CVDocument; templateId?: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [done, setDone] = useState(false);
+  useEffect(() => {
+    let live = true;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      const doc = cv ?? sampleCV(templateId!);
+      const key = `${doc.id}:${doc.updatedAt}`;
+      let job = cache.get(key);
+      if (!job) {
+        job = renderPdf(doc).then((b) => drawPage(b, 1, 280)).then((r) => r.canvas);
+        cache.set(key, job);
+      }
+      job.then((source) => {
+        if (!live) return;
+        const copy = document.createElement('canvas');
+        copy.width = source.width; copy.height = source.height;
+        copy.getContext('2d')!.drawImage(source, 0, 0);
+        ref.current?.replaceChildren(copy);
+        setDone(true);
+      }).catch((e) => { console.error(e); cache.delete(key); });
+    });
+    observer.observe(ref.current!.parentElement!);
+    return () => { live = false; observer.disconnect(); };
+  }, [cv, templateId]);
+  return (
+    <div className="thumb">
+      <div ref={ref} aria-hidden="true" />
+      {!done && <span className="spinner" aria-label="Loading preview" />}
+    </div>
+  );
+}
