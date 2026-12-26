@@ -2,7 +2,8 @@ import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { coverFor } from '../../components/preview/covers';
-import { TEMPLATES } from '../../components/templates/meta';
+import { TEMPLATES, categoryLabel } from '../../components/templates/meta';
+import { tr } from '../../i18n';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { useStore } from '../../store/useStore';
 import TemplateSheet from './TemplateSheet';
@@ -175,7 +176,7 @@ export default function Shelf() {
     <div className="shelf-block" onKeyDown={(e) => { if (e.key === 'ArrowLeft') move(-1); if (e.key === 'ArrowRight') move(1); }}>
       <span ref={probe} className="shelf-probe" aria-hidden="true" />
       <div className="floor" aria-hidden="true" />
-      <div ref={root} className="shelf" role="group" aria-label="Template shelf. Use the left and right arrow keys to browse."
+      <div ref={root} className="shelf" role="group" aria-label={tr('Template shelf. Use the left and right arrow keys to browse.', 'Étagère de modèles. Utilisez les flèches gauche et droite pour parcourir.')}
         onPointerDown={down} onPointerMove={moved} onPointerUp={up} onPointerCancel={up} onClick={clickShelf} onMouseOver={hover} onMouseLeave={() => { motion.current.hover = -1; motion.current.mx = 0; }}>
         <div className="stage">
           {Array.from({ length: COUNT }, (_, v) => {
@@ -183,7 +184,7 @@ export default function Shelf() {
             const isActive = v % N === active;
             return (
               <div key={v} role="button" data-v={v} ref={(el) => { tapes.current[v] = el; }} className="tape" style={{ '--c': item.primary } as CSSProperties}
-                tabIndex={v === active + N ? 0 : -1} aria-hidden={v < N || v >= N * 2} aria-label={isActive ? `Open ${item.name}` : `Show ${item.name}`} onClick={() => click(v)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); click(v); } }}>
+                tabIndex={v === active + N ? 0 : -1} aria-hidden={v < N || v >= N * 2} aria-label={isActive ? tr(`Open ${item.name}`, `Ouvrir ${item.name}`) : tr(`Show ${item.name}`, `Afficher ${item.name}`)} onClick={() => click(v)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); click(v); } }}>
                 <span className="tape-spine"><i /><b>{item.name}</b><em>CV</em></span>
                 <span className="tape-cover" style={images[item.id] ? { backgroundImage: `url(${images[item.id]})` } : undefined}>{!images[item.id] && <span>{item.name}</span>}</span>
               </div>
@@ -193,21 +194,21 @@ export default function Shelf() {
       </div>
 
       <div className="caption" aria-live="polite">
-        <button className="arrow" aria-label="Previous template" onClick={() => move(-1)}><ArrowLeft size={22} strokeWidth={1.4} /></button>
+        <button className="arrow" aria-label={tr('Previous template', 'Modèle précédent')} onClick={() => move(-1)}><ArrowLeft size={22} strokeWidth={1.4} /></button>
         <div>
           <Slide text={t.name} className="caption-title" />
-          <Slide text={t.ats ? 'ATS-friendly' : 'Designed layout'} className="lbl accent" />
+          <Slide text={t.ats ? tr('ATS-friendly', 'Compatible ATS') : tr('Designed layout', 'Mise en page design')} className="lbl accent" />
           <span className="rule" />
-          <Slide text={`${t.category} — ${t.photo ? 'Photo supported' : 'No photo'}`} className="caption-meta" />
+          <Slide text={`${categoryLabel(t.category)} — ${t.photo ? tr('Photo supported', 'Avec photo') : tr('No photo', 'Sans photo')}`} className="caption-meta" />
         </div>
-        <button className="arrow" aria-label="Next template" onClick={() => move(1)}><ArrowRight size={22} strokeWidth={1.4} /></button>
+        <button className="arrow" aria-label={tr('Next template', 'Modèle suivant')} onClick={() => move(1)}><ArrowRight size={22} strokeWidth={1.4} /></button>
       </div>
 
       <div className="ruler">
         <span className="ruler-dot" style={{ left: `${(active / (N - 1)) * 100}%` }} />
         {TEMPLATES.map((x, i) => (
-          <button key={x.id} style={{ left: `${(i / (N - 1)) * 100}%` }} className={i % 4 === 0 ? 'major' : ''} aria-label={`Go to ${x.name}`} aria-current={i === active} onClick={() => goTo(i)}>
-            {i % 4 === 0 && <span>{x.category}</span>}
+          <button key={x.id} style={{ left: `${(i / (N - 1)) * 100}%` }} className={i % 4 === 0 ? 'major' : ''} aria-label={tr(`Go to ${x.name}`, `Aller à ${x.name}`)} aria-current={i === active} onClick={() => goTo(i)}>
+            {i % 4 === 0 && <span>{categoryLabel(x.category)}</span>}
           </button>
         ))}
       </div>

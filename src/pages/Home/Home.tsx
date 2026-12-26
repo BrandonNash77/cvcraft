@@ -6,32 +6,37 @@ import BlurText from '../../components/animations/BlurText/BlurText';
 import ClickSpark from '../../components/animations/ClickSpark/ClickSpark';
 import Magnet from '../../components/animations/Magnet/Magnet';
 import ShinyText from '../../components/animations/ShinyText/ShinyText';
+import logo from '../../brand/logo.png';
+import { tr } from '../../i18n';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { Features, HowItWorks } from './depots';
 import Folio from '../../components/folio/Folio';
 import Shelf from './Shelf';
 
-const HEADLINE = 'Build a Professional CV That Gets You Noticed.';
-const REASONS = [
-  [Lock, 'Your data stays with you', 'CVs are stored in this browser unless you turn on a cloud account.'],
-  [Download, 'No watermark', 'The PDF contains your content and nothing else.'],
-  [LayoutTemplate, 'One profile, many versions', 'Duplicate a CV and tailor it to each job application.'],
-] as const;
-const QUOTES = [
-  ['I switched templates three times and never lost a line.', 'Sample student'],
-  ['The checklist reminded me to add my achievements.', 'Sample job seeker'],
-  ['I keep one version for each kind of role.', 'Sample engineer'],
-];
-const FAQ = [
-  ['Is my CV uploaded anywhere?', 'No. It is saved in your browser. Cloud backup only happens if the site owner configures accounts and you choose to use it.'],
-  ['Are the CVs ATS-friendly?', 'Templates marked ATS use one column and standard headings. No tool can promise how a specific employer system reads a file.'],
-  ['Can I use a photo?', 'Some templates support one. You can hide it at any time.'],
-  ['What happens if I clear my browser?', 'Saved CVs are removed, so export a JSON backup from My CVs.'],
-];
+const content = () => ({
+  headline: tr('Build a Professional CV That Gets You Noticed.', 'Créez un CV professionnel qui vous fait remarquer.'),
+  reasons: [
+    [Lock, tr('Your data stays with you', 'Vos données restent chez vous'), tr('CVs are stored in this browser unless you turn on a cloud account.', 'Vos CV restent dans ce navigateur, sauf si vous activez un compte en ligne.')],
+    [Download, tr('No watermark', 'Sans filigrane'), tr('The PDF contains your content and nothing else.', 'Le PDF contient votre contenu et rien d’autre.')],
+    [LayoutTemplate, tr('One profile, many versions', 'Un profil, plusieurs versions'), tr('Duplicate a CV and tailor it to each job application.', 'Dupliquez un CV et adaptez-le à chaque candidature.')],
+  ] as const,
+  quotes: [
+    [tr('I switched templates three times and never lost a line.', 'J’ai changé trois fois de modèle sans perdre une seule ligne.'), tr('Sample student', 'Étudiant fictif')],
+    [tr('The checklist reminded me to add my achievements.', 'La liste de contrôle m’a rappelé d’ajouter mes réalisations.'), tr('Sample job seeker', 'Candidat fictif')],
+    [tr('I keep one version for each kind of role.', 'Je garde une version pour chaque type de poste.'), tr('Sample engineer', 'Ingénieur fictif')],
+  ],
+  faq: [
+    [tr('Is my CV uploaded anywhere?', 'Mon CV est-il envoyé quelque part\u00a0?'), tr('No. It is saved in your browser. Cloud backup only happens if the site owner configures accounts and you choose to use it.', 'Non. Il est enregistré dans votre navigateur. La sauvegarde en ligne n’a lieu que si le propriétaire du site active les comptes et que vous choisissez de l’utiliser.')],
+    [tr('Are the CVs ATS-friendly?', 'Les CV sont-ils compatibles ATS\u00a0?'), tr('Templates marked ATS use one column and standard headings. No tool can promise how a specific employer system reads a file.', 'Les modèles marqués ATS utilisent une seule colonne et des titres standards. Aucun outil ne peut garantir la façon dont le logiciel d’un employeur lira un fichier.')],
+    [tr('Can I use a photo?', 'Puis-je mettre une photo\u00a0?'), tr('Some templates support one. You can hide it at any time.', 'Certains modèles le permettent. Vous pouvez la masquer à tout moment.')],
+    [tr('What happens if I clear my browser?', 'Que se passe-t-il si je vide mon navigateur\u00a0?'), tr('Saved CVs are removed, so export a JSON backup from My CVs.', 'Les CV enregistrés sont supprimés\u00a0: exportez donc une sauvegarde JSON depuis «\u00a0Mes CV\u00a0».')],
+  ],
+});
 
 export default function Home() {
   const reduce = useReducedMotion();
   const location = useLocation();
+  const { headline, reasons, quotes, faq } = content();
 
   useEffect(() => {
     const id = (location.state as { section?: string } | null)?.section;
@@ -42,17 +47,17 @@ export default function Home() {
   return (
     <>
       <section className="hero">
-        <span className="giant left" aria-hidden="true">RÉSUMÉ</span>
+        <span className="giant left" aria-hidden="true">{tr('RÉSUMÉ', 'VITAE')}</span>
         <span className="giant right" aria-hidden="true">CV·CRAFT</span>
         <div className="hero-copy">
-          <p className="kicker lbl"><ShinyText text="Free, private, no sign-up needed" color="var(--muted)" shineColor="var(--accent)" disabled={reduce} /></p>
-          <h1 aria-label={HEADLINE}>{reduce ? HEADLINE : <span aria-hidden="true"><BlurText text={HEADLINE} delay={60} /></span>}</h1>
-          <p className="lead">Create a beautiful, ATS-friendly resume in minutes. Choose a template, customize your information and download your CV.</p>
+          <p className="kicker lbl"><ShinyText text={tr('Free, private, no sign-up needed', 'Gratuit, privé, sans inscription')} color="var(--muted)" shineColor="var(--accent)" disabled={reduce} /></p>
+          <h1 aria-label={headline}>{reduce ? headline : <span aria-hidden="true"><BlurText text={headline} delay={60} /></span>}</h1>
+          <p className="lead">{tr('Create a beautiful, ATS-friendly resume in minutes. Choose a template, customize your information and download your CV.', 'Créez en quelques minutes un beau CV compatible ATS. Choisissez un modèle, saisissez vos informations et téléchargez votre CV.')}</p>
           <div className="row hero-actions">
             <Magnet disabled={reduce} padding={40} magnetStrength={6}>
-              <ClickSpark sparkColor="#1f3fb0" disabled={reduce}><Link to="/builder" className="btn primary big">Create My CV <ArrowRight size={17} /></Link></ClickSpark>
+              <ClickSpark sparkColor="#1f3fb0" disabled={reduce}><Link to="/builder" className="btn primary big">{tr('Create My CV', 'Créer mon CV')} <ArrowRight size={17} /></Link></ClickSpark>
             </Magnet>
-            <Link to="/templates" className="btn big">Explore Templates</Link>
+            <Link to="/templates" className="btn big">{tr('Explore Templates', 'Voir les modèles')}</Link>
           </div>
         </div>
         <Shelf />
@@ -63,26 +68,26 @@ export default function Home() {
       <Features />
       {reveal(
         <section className="wrap block">
-          <h2>Why choose CVCraft</h2>
-          <div className="grid three">{REASONS.map(([Icon, t, d]) => <div key={t} className="card"><Icon size={20} className="accent" /><h3>{t}</h3><p>{d}</p></div>)}</div>
+          <h2>{tr('Why choose CVCraft', 'Pourquoi choisir CVCraft')}</h2>
+          <div className="grid three">{reasons.map(([Icon, t, d]) => <div key={t} className="card"><Icon size={20} className="accent" /><h3>{t}</h3><p>{d}</p></div>)}</div>
         </section>,
       )}
       <section className="wrap block">
-        <h2>What using it can look like</h2>
-        <p className="muted">Sample testimonials written for demonstration. They are not from real users.</p>
-        <div className="grid three">{QUOTES.map(([q, who]) => <figure key={who} className="card"><blockquote>“{q}”</blockquote><figcaption className="muted">{who} (sample)</figcaption></figure>)}</div>
+        <h2>{tr('What using it can look like', 'À quoi ressemble son utilisation')}</h2>
+        <p className="muted">{tr('Sample testimonials written for demonstration. They are not from real users.', 'Témoignages fictifs rédigés à titre d’exemple. Ils ne proviennent pas d’utilisateurs réels.')}</p>
+        <div className="grid three">{quotes.map(([q, who]) => <figure key={who} className="card"><blockquote>{tr(`“${q}”`, `«\u00a0${q}\u00a0»`)}</blockquote><figcaption className="muted">{who} {tr('(sample)', '(exemple)')}</figcaption></figure>)}</div>
       </section>
       <section className="wrap block faq">
-        <h2>Frequently asked questions</h2>
-        {FAQ.map(([q, a]) => <details key={q} className="card"><summary>{q}</summary><p>{a}</p></details>)}
+        <h2>{tr('Frequently asked questions', 'Questions fréquentes')}</h2>
+        {faq.map(([q, a]) => <details key={q} className="card"><summary>{q}</summary><p>{a}</p></details>)}
       </section>
       <section className="wrap block">
-        <div className="cta"><h2>Your next application starts here</h2><Link to="/builder" className="btn big">Build My CV</Link></div>
+        <div className="cta"><h2>{tr('Your next application starts here', 'Votre prochaine candidature commence ici')}</h2><Link to="/builder" className="btn big">{tr('Build My CV', 'Créer mon CV')}</Link></div>
       </section>
       <footer className="footer">
         <div className="wrap row between">
-          <span><strong>CVCraft</strong> · CV and resume builder</span>
-          <span className="row"><Link to="/templates">Templates</Link><Link to="/dashboard">My CVs</Link><Link to="/builder">Builder</Link></span>
+          <span className="foot-brand"><img className="logo" src={logo} alt="" width={28} height={28} /><strong>CVCraft</strong> · {tr('CV and resume builder', 'Créateur de CV')}</span>
+          <span className="row"><Link to="/templates">{tr('Templates', 'Modèles')}</Link><Link to="/dashboard">{tr('My CVs', 'Mes CV')}</Link><Link to="/builder">{tr('Builder', 'Éditeur')}</Link></span>
         </div>
       </footer>
     </>

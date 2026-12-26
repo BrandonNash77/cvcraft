@@ -1,5 +1,6 @@
 import { CheckCircle2, CircleAlert } from 'lucide-react';
 import { useEffect, useRef } from 'react';
+import { tr } from '../../i18n';
 import { useSaveStatus } from '../../services/storage';
 import { toast, useToasts } from '../../store/useToast';
 
@@ -15,7 +16,7 @@ export default function Toasts() {
     if (toasts.length) el.showPopover();
   }, [toasts]);
   useEffect(() => {
-    if (status === 'error') toast('Could not save. Browser storage is full or blocked; export a JSON backup.', 'error');
+    if (status === 'error') toast(tr('Could not save. Browser storage is full or blocked; export a JSON backup.', 'Enregistrement impossible. Le stockage du navigateur est plein ou bloqué\u00a0; exportez une sauvegarde JSON.'), 'error');
   }, [status]);
   return (
     <div ref={box} popover="manual" className="toasts" role="status" aria-live="polite">

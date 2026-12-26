@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { getLang, tr } from '../../i18n';
 import { renderPdf } from '../../services/pdf';
 import type { CVDocument } from '../../types/cv';
 import { defaultDesign, sampleData } from '../../utils/cv';
@@ -6,11 +7,10 @@ import { getTemplate } from '../templates/meta';
 import { drawPage } from './draw';
 
 const cache = new Map<string, Promise<HTMLCanvasElement>>();
-const sample = sampleData();
-
 export const sampleCV = (id: string): CVDocument => {
   const t = getTemplate(id);
-  return { id: `sample-${id}`, name: `${t.name} sample`, updatedAt: 0, data: sample, design: { ...defaultDesign(id, t.primary, t.secondary, t.font), margin: 36 } };
+  const lang = getLang();
+  return { id: `sample-${id}`, name: tr(`${t.name} sample`, `Exemple ${t.name}`), updatedAt: 0, data: sampleData(lang), design: { ...defaultDesign(id, t.primary, t.secondary, t.font), margin: 36, lang } };
 };
 
 /** First page of a CV, rendered when it scrolls into view. */
@@ -23,7 +23,7 @@ export default function Thumbnail({ cv, templateId }: { cv?: CVDocument; templat
       if (!entry.isIntersecting) return;
       observer.disconnect();
       const doc = cv ?? sampleCV(templateId!);
-      const key = `${doc.id}:${doc.updatedAt}`;
+      const key = `${doc.id}:${doc.updatedAt}:${doc.design.lang ?? getLang()}`;
       let job = cache.get(key);
       if (!job) {
         job = renderPdf(doc).then((b) => drawPage(b, 1, 280)).then((r) => r.canvas);
@@ -44,7 +44,7 @@ export default function Thumbnail({ cv, templateId }: { cv?: CVDocument; templat
   return (
     <div className="thumb">
       <div ref={ref} aria-hidden="true" />
-      {!done && <span className="spinner" aria-label="Loading preview" />}
+      {!done && <span className="spinner" aria-label={tr('Loading preview', 'Chargement de l’aperçu')} />}
     </div>
   );
 }

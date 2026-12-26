@@ -113,3 +113,5 @@
 @media(prefers-reduced-motion:reduce){.folio *{animation:none!important;transition:none!important}}
 /* phones: the ring is tighter than the headline, so the words stay in front */
 @media(max-width:759px){.fr-hero{z-index:3400;pointer-events:none}.fr-hero button{pointer-events:auto}.folio.focused .fr-hero button{pointer-events:none}.fr-head,.fr-sub{text-shadow:0 0 8px #f4f1ea,0 0 16px #f4f1ea}}
+/* Narrow phones: a shorter panel, so longer French labels do not cover the open book. */
+@media(max-width:360px){.folio .fr-panel{left:14px;right:14px;bottom:62px}.folio .fr-panel h3{font-size:24px;margin:4px 0 0}.fr-by{display:none}.folio .fr-meta{margin:6px 0;padding:5px 0}.folio .fr-meta b{font-size:15px}.folio .fr-actions{gap:6px}.folio .fr-actions button,.folio .fr-actions button:not(.fr-cta){height:34px;padding:0 11px;font-size:12px}}

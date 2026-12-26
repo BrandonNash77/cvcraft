@@ -5,6 +5,7 @@ import Modal from '../../components/common/Modal';
 import ExportDialog from '../../components/editor/ExportDialog';
 import PdfPreview from '../../components/preview/PdfPreview';
 import Thumbnail from '../../components/preview/Thumbnail';
+import { tr } from '../../i18n';
 import { parseBackup, toBackup } from '../../services/backup';
 import { saveFile } from '../../services/download';
 import { useStore } from '../../store/useStore';
@@ -22,7 +23,7 @@ export default function Dashboard() {
 
   const backup = (list: CVDocument[]) =>
     saveFile('cvcraft-backup.json', new Blob([toBackup(list)], { type: 'application/json' }))
-      .then(() => toast('Backup exported'), () => toast('The backup was not saved.', 'error'));
+      .then(() => toast(tr('Backup exported', 'Sauvegarde exportée')), () => toast(tr('The backup was not saved.', 'La sauvegarde n’a pas été enregistrée.'), 'error'));
   const restore = async (e: ChangeEvent<HTMLInputElement>) => {
     const picked = e.target.files?.[0];
     e.target.value = '';
@@ -30,36 +31,37 @@ export default function Dashboard() {
     try {
       const restored = parseBackup(await picked.text());
       addCVs(restored);
-      toast(`Restored ${restored.length} CV${restored.length > 1 ? 's' : ''}`);
+      const n = restored.length;
+      toast(tr(`Restored ${n} CV${n > 1 ? 's' : ''}`, `${n} CV restauré${n > 1 ? 's' : ''}`));
     } catch (err) { toast((err as Error).message, 'error'); }
   };
 
   return (
     <div className="wrap block">
       <div className="row between">
-        <h1>My CVs</h1>
+        <h1>{tr('My CVs', 'Mes CV')}</h1>
         <div className="row">
           <input ref={file} type="file" accept="application/json,.json" hidden onChange={restore} />
-          <button className="btn" onClick={() => file.current?.click()}><Upload size={16} />Import JSON</button>
-          <button className="btn" disabled={!cvs.length} onClick={() => backup(cvs)}><FileJson size={16} />Export all</button>
-          <button className="btn primary" onClick={() => { createCV(); navigate('/builder'); }}><Plus size={16} />New CV</button>
+          <button className="btn" onClick={() => file.current?.click()}><Upload size={16} />{tr('Import JSON', 'Importer un JSON')}</button>
+          <button className="btn" disabled={!cvs.length} onClick={() => backup(cvs)}><FileJson size={16} />{tr('Export all', 'Tout exporter')}</button>
+          <button className="btn primary" onClick={() => { createCV(); navigate('/builder'); }}><Plus size={16} />{tr('New CV', 'Nouveau CV')}</button>
         </div>
       </div>
-      {!cvs.length && <div className="card empty"><h2 className="h3">No CVs yet</h2><p className="muted">Create your first CV or import a JSON backup.</p></div>}
+      {!cvs.length && <div className="card empty"><h2 className="h3">{tr('No CVs yet', 'Aucun CV pour le moment')}</h2><p className="muted">{tr('Create your first CV or import a JSON backup.', 'Créez votre premier CV ou importez une sauvegarde JSON.')}</p></div>}
       <div className="grid cards">
         {cvs.map((cv) => (
           <article key={cv.id} className="card">
-            <button className="thumb-btn" onClick={() => edit(cv.id)} aria-label={`Edit ${cv.name}`}><Thumbnail cv={cv} /></button>
+            <button className="thumb-btn" onClick={() => edit(cv.id)} aria-label={tr(`Edit ${cv.name}`, `Modifier ${cv.name}`)}><Thumbnail cv={cv} /></button>
             <h2 className="h3">{cv.name}</h2>
-            <p className="muted">Modified {new Date(cv.updatedAt).toLocaleString()}</p>
+            <p className="muted">{tr('Modified', 'Modifié le')} {new Date(cv.updatedAt).toLocaleString(tr('en-US', 'fr-FR'))}</p>
             <div className="row tight">
-              <button className="btn primary" onClick={() => edit(cv.id)}>Edit</button>
-              <button className="icon-btn" title="Preview" aria-label="Preview" onClick={() => setDialog({ type: 'preview', cv })}><Eye size={16} /></button>
-              <button className="icon-btn" title="Download PDF" aria-label="Download PDF" onClick={() => setDialog({ type: 'export', cv })}><Download size={16} /></button>
-              <button className="icon-btn" title="Rename" aria-label="Rename" onClick={() => { setName(cv.name); setDialog({ type: 'rename', cv }); }}><Pencil size={16} /></button>
-              <button className="icon-btn" title="Duplicate" aria-label="Duplicate" onClick={() => { duplicateCV(cv.id); toast('CV duplicated'); }}><Copy size={16} /></button>
-              <button className="icon-btn" title="Export JSON" aria-label="Export JSON" onClick={() => backup([cv])}><FileJson size={16} /></button>
-              <button className="icon-btn danger" title="Delete" aria-label="Delete" onClick={() => setDialog({ type: 'delete', cv })}><Trash2 size={16} /></button>
+              <button className="btn primary" onClick={() => edit(cv.id)}>{tr('Edit', 'Modifier')}</button>
+              <button className="icon-btn" title={tr('Preview', 'Aperçu')} aria-label={tr('Preview', 'Aperçu')} onClick={() => setDialog({ type: 'preview', cv })}><Eye size={16} /></button>
+              <button className="icon-btn" title={tr('Download PDF', 'Télécharger le PDF')} aria-label={tr('Download PDF', 'Télécharger le PDF')} onClick={() => setDialog({ type: 'export', cv })}><Download size={16} /></button>
+              <button className="icon-btn" title={tr('Rename', 'Renommer')} aria-label={tr('Rename', 'Renommer')} onClick={() => { setName(cv.name); setDialog({ type: 'rename', cv }); }}><Pencil size={16} /></button>
+              <button className="icon-btn" title={tr('Duplicate', 'Dupliquer')} aria-label={tr('Duplicate', 'Dupliquer')} onClick={() => { duplicateCV(cv.id); toast(tr('CV duplicated', 'CV dupliqué')); }}><Copy size={16} /></button>
+              <button className="icon-btn" title={tr('Export JSON', 'Exporter en JSON')} aria-label={tr('Export JSON', 'Exporter en JSON')} onClick={() => backup([cv])}><FileJson size={16} /></button>
+              <button className="icon-btn danger" title={tr('Delete', 'Supprimer')} aria-label={tr('Delete', 'Supprimer')} onClick={() => setDialog({ type: 'delete', cv })}><Trash2 size={16} /></button>
             </div>
           </article>
         ))}
@@ -67,17 +69,17 @@ export default function Dashboard() {
       {dialog?.type === 'preview' && <Modal title={dialog.cv.name} onClose={close} wide><div className="modal-preview"><PdfPreview cv={dialog.cv} /></div></Modal>}
       {dialog?.type === 'export' && <ExportDialog cv={dialog.cv} onClose={close} />}
       {dialog?.type === 'rename' && (
-        <Modal title="Rename CV" onClose={close}>
+        <Modal title={tr('Rename CV', 'Renommer le CV')} onClose={close}>
           <form className="stack" onSubmit={(e) => { e.preventDefault(); if (name.trim()) { renameCV(dialog.cv.id, name.trim()); close(); } }}>
-            <label className="field">Name<input value={name} onChange={(e) => setName(e.target.value)} required maxLength={80} /></label>
-            <button className="btn primary">Save name</button>
+            <label className="field">{tr('Name', 'Nom')}<input value={name} onChange={(e) => setName(e.target.value)} required maxLength={80} /></label>
+            <button className="btn primary">{tr('Save name', 'Enregistrer le nom')}</button>
           </form>
         </Modal>
       )}
       {dialog?.type === 'delete' && (
-        <Modal title="Delete CV?" onClose={close}>
-          <p>“{dialog.cv.name}” will be removed from this browser. This cannot be undone.</p>
-          <div className="row"><button className="btn" onClick={close}>Keep it</button><button className="btn danger-fill" onClick={() => { deleteCV(dialog.cv.id); close(); toast('CV deleted'); }}>Delete</button></div>
+        <Modal title={tr('Delete CV?', 'Supprimer ce CV\u00a0?')} onClose={close}>
+          <p>{tr(`“${dialog.cv.name}” will be removed from this browser. This cannot be undone.`, `«\u00a0${dialog.cv.name}\u00a0» sera supprimé de ce navigateur. Cette action est irréversible.`)}</p>
+          <div className="row"><button className="btn" onClick={close}>{tr('Keep it', 'Le garder')}</button><button className="btn danger-fill" onClick={() => { deleteCV(dialog.cv.id); close(); toast(tr('CV deleted', 'CV supprimé')); }}>{tr('Delete', 'Supprimer')}</button></div>
         </Modal>
       )}
     </div>

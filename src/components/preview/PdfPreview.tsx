@@ -1,5 +1,6 @@
 import { ChevronLeft, ChevronRight, Maximize2, Minimize2, ZoomIn, ZoomOut } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { tr } from '../../i18n';
 import { renderPdf } from '../../services/pdf';
 import type { CVDocument } from '../../types/cv';
 import { drawPage } from './draw';
@@ -38,7 +39,7 @@ export default function PdfPreview({ cv }: { cv: CVDocument }) {
     drawPage(blob, page, width * zoom).then(({ canvas, pages: n }) => {
       if (!live) return;
       canvas.setAttribute('role', 'img');
-      canvas.setAttribute('aria-label', `CV preview, page ${Math.min(page, n)} of ${n}`);
+      canvas.setAttribute('aria-label', tr(`CV preview, page ${Math.min(page, n)} of ${n}`, `Aperçu du CV, page ${Math.min(page, n)} sur ${n}`));
       paper.current?.replaceChildren(canvas);
       setPages(n); if (page > n) setPage(n);
       setState('ready');
@@ -56,19 +57,19 @@ export default function PdfPreview({ cv }: { cv: CVDocument }) {
   return (
     <div className={`preview ${full ? 'preview-full' : ''}`}>
       <div className="preview-bar">
-        <button className="icon-btn" aria-label="Zoom out" disabled={zoom <= 0.5} onClick={() => setZoom((z) => z - 0.25)}><ZoomOut size={16} /></button>
+        <button className="icon-btn" aria-label={tr('Zoom out', 'Zoom arrière')} disabled={zoom <= 0.5} onClick={() => setZoom((z) => z - 0.25)}><ZoomOut size={16} /></button>
         <span>{Math.round(zoom * 100)}%</span>
-        <button className="icon-btn" aria-label="Zoom in" disabled={zoom >= 2} onClick={() => setZoom((z) => z + 0.25)}><ZoomIn size={16} /></button>
+        <button className="icon-btn" aria-label={tr('Zoom in', 'Zoom avant')} disabled={zoom >= 2} onClick={() => setZoom((z) => z + 0.25)}><ZoomIn size={16} /></button>
         <span className="spacer" />
-        <button className="icon-btn" aria-label="Previous page" disabled={page <= 1} onClick={() => setPage(page - 1)}><ChevronLeft size={16} /></button>
+        <button className="icon-btn" aria-label={tr('Previous page', 'Page précédente')} disabled={page <= 1} onClick={() => setPage(page - 1)}><ChevronLeft size={16} /></button>
         <span>Page {page} / {pages}</span>
-        <button className="icon-btn" aria-label="Next page" disabled={page >= pages} onClick={() => setPage(page + 1)}><ChevronRight size={16} /></button>
-        <button className="icon-btn" aria-label={full ? 'Exit full screen' : 'Full screen'} onClick={() => setFull(!full)}>{full ? <Minimize2 size={16} /> : <Maximize2 size={16} />}</button>
+        <button className="icon-btn" aria-label={tr('Next page', 'Page suivante')} disabled={page >= pages} onClick={() => setPage(page + 1)}><ChevronRight size={16} /></button>
+        <button className="icon-btn" aria-label={full ? tr('Exit full screen', 'Quitter le plein écran') : tr('Full screen', 'Plein écran')} onClick={() => setFull(!full)}>{full ? <Minimize2 size={16} /> : <Maximize2 size={16} />}</button>
       </div>
       <div className="preview-scroll" ref={holder} tabIndex={0}>
-        {state === 'error' && <p className="error" role="alert">The preview could not be drawn. Try another font or remove the photo.</p>}
+        {state === 'error' && <p className="error" role="alert">{tr('The preview could not be drawn. Try another font or remove the photo.', 'L’aperçu n’a pas pu être généré. Essayez une autre police ou retirez la photo.')}</p>}
         <div className="paper" ref={paper} />
-        {state === 'busy' && <span className="spinner preview-spin" aria-label="Updating preview" />}
+        {state === 'busy' && <span className="spinner preview-spin" aria-label={tr('Updating preview', 'Mise à jour de l’aperçu')} />}
       </div>
     </div>
   );

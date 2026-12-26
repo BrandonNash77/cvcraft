@@ -7,6 +7,7 @@ import SectionEditor, { useAddSection } from '../../components/editor/SectionEdi
 import { SortableList, SortableRow } from '../../components/editor/Sortable';
 import { CUSTOM_PRESETS } from '../../components/editor/sections';
 import PdfPreview from '../../components/preview/PdfPreview';
+import { getLang, tr } from '../../i18n';
 import { useSaveStatus } from '../../services/storage';
 import { useCurrentCV, useStore } from '../../store/useStore';
 import { toast } from '../../store/useToast';
@@ -43,18 +44,18 @@ export default function Builder() {
   return (
     <div className="builder" data-tab={tab}>
       <div className="builder-bar">
-        <input className="cv-name" aria-label="CV name" value={cv.name} maxLength={80} onChange={(e) => renameCV(cv.id, e.target.value)} />
-        <span className={`save ${status}`} role="status">{status === 'saving' ? 'Saving…' : status === 'error' ? 'Not saved' : 'Saved'}</span>
-        <button className="link" onClick={() => go('check')}>{percent}% complete</button>
-        {blank && <button className="btn" onClick={() => { replaceData(sampleData()); setSampleKey((k) => k + 1); toast('Sample content loaded. Replace it with your own.'); }}>Try sample data</button>}
-        <button className="btn primary" onClick={() => setExporting(true)}><Download size={16} />Download PDF</button>
+        <input className="cv-name" aria-label={tr('CV name', 'Nom du CV')} value={cv.name} maxLength={80} onChange={(e) => renameCV(cv.id, e.target.value)} />
+        <span className={`save ${status}`} role="status">{status === 'saving' ? tr('Saving…', 'Enregistrement…') : status === 'error' ? tr('Not saved', 'Non enregistré') : tr('Saved', 'Enregistré')}</span>
+        <button className="link" onClick={() => go('check')}>{tr(`${percent}% complete`, `${percent}\u00a0% complet`)}</button>
+        {blank && <button className="btn" onClick={() => { replaceData(sampleData(cv.design.lang ?? getLang())); setSampleKey((k) => k + 1); toast(tr('Sample content loaded. Replace it with your own.', 'Exemple chargé. Remplacez-le par vos informations.')); }}>{tr('Try sample data', 'Essayer un exemple')}</button>}
+        <button className="btn primary" onClick={() => setExporting(true)}><Download size={16} />{tr('Download PDF', 'Télécharger le PDF')}</button>
       </div>
       <div className="builder-tabs" role="tablist">
-        {(['sections', 'edit', 'preview'] as Tab[]).map((t) => <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)}>{t}</button>)}
+        {(['sections', 'edit', 'preview'] as Tab[]).map((t) => <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)}>{{ sections: tr('sections', 'rubriques'), edit: tr('edit', 'modifier'), preview: tr('preview', 'aperçu') }[t]}</button>)}
       </div>
 
-      <aside className="side" aria-label="CV sections">
-        {item('personal', 'Personal Information', User)}
+      <aside className="side" aria-label={tr('CV sections', 'Rubriques du CV')}>
+        {item('personal', tr('Personal Information', 'Informations personnelles'), User)}
         <SortableList ids={keys} onReorder={(order) => updateDesign({ order })}>
           {keys.map((key) => {
             const hidden = cv.design.hidden.includes(key);
@@ -62,19 +63,19 @@ export default function Builder() {
             return (
               <SortableRow key={key} id={key} label={title}>
                 <button className={`side-link ${section === key ? 'on' : ''} ${hidden ? 'off' : ''}`} onClick={() => go(key)}>{title}</button>
-                <button className="icon-btn ghost" aria-label={`${hidden ? 'Show' : 'Hide'} ${title}`} onClick={() => updateDesign({ hidden: hidden ? cv.design.hidden.filter((h) => h !== key) : [...cv.design.hidden, key] })}>{hidden ? <EyeOff size={14} /> : <Eye size={14} />}</button>
+                <button className="icon-btn ghost" aria-label={hidden ? tr(`Show ${title}`, `Afficher ${title}`) : tr(`Hide ${title}`, `Masquer ${title}`)} onClick={() => updateDesign({ hidden: hidden ? cv.design.hidden.filter((h) => h !== key) : [...cv.design.hidden, key] })}>{hidden ? <EyeOff size={14} /> : <Eye size={14} />}</button>
               </SortableRow>
             );
           })}
         </SortableList>
-        <select className="add-section" aria-label="Add a section" value="" onChange={(e) => go(addSection(cv, e.target.value))}>
-          <option value="" disabled>+ Add section</option>
-          {CUSTOM_PRESETS.filter((p) => !cv.data.custom.some((c) => c.title === p)).map((p) => <option key={p}>{p}</option>)}
-          <option>Custom Section</option>
+        <select className="add-section" aria-label={tr('Add a section', 'Ajouter une rubrique')} value="" onChange={(e) => go(addSection(cv, e.target.value))}>
+          <option value="" disabled>{tr('+ Add section', '+ Ajouter une rubrique')}</option>
+          {CUSTOM_PRESETS.filter(([en, fr]) => !cv.data.custom.some((c) => c.title === en || c.title === fr)).map(([en, fr]) => <option key={en} value={tr(en, fr, cv.design.lang ?? getLang())}>{tr(en, fr)}</option>)}
+          <option value={tr('Custom Section', 'Rubrique personnalisée', cv.design.lang ?? getLang())}>{tr('Custom Section', 'Rubrique personnalisée')}</option>
         </select>
         <hr />
-        {item('design', 'Design', Palette)}
-        {item('check', 'Check my CV', ShieldCheck)}
+        {item('design', tr('Design', 'Mise en forme'), Palette)}
+        {item('check', tr('Check my CV', 'Vérifier mon CV'), ShieldCheck)}
       </aside>
 
       <section className="editor" key={`${cv.id}-${section}-${sampleKey}`}>

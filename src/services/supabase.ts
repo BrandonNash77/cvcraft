@@ -1,3 +1,4 @@
+import { tr } from '../i18n';
 import { createClient } from '@supabase/supabase-js';
 import type { CVDocument } from '../types/cv';
 
@@ -8,7 +9,7 @@ export const supabase = url && key ? createClient(url, key) : null;
 
 export async function pushCVs(cvs: CVDocument[]) {
   const { data } = await supabase!.auth.getUser();
-  if (!data.user) throw new Error('Log in first.');
+  if (!data.user) throw new Error(tr('Log in first.', 'Connectez-vous d’abord.'));
   const { error } = await supabase!.from('cv_backups').upsert({ user_id: data.user.id, cvs, updated_at: new Date().toISOString() });
   if (error) throw error;
 }

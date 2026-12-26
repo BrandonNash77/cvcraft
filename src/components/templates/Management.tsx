@@ -1,16 +1,14 @@
 import { Text, View } from '@react-pdf/renderer';
-import { SECTION_TITLES } from '../../utils/cv';
+import { tr } from '../../i18n';
 import { Contacts, Name, Sections, Sheet, visible, type Look, type TemplateProps } from './parts';
 
 export default function Management(p: TemplateProps) {
   const { data, design } = p;
-  const short: Record<string, string> = { summary: 'Profile', experience: 'Experience', education: 'Education', technical: 'Skills', soft: 'Strengths', projects: 'Projects', certifications: 'Certificates', languages: 'Languages' };
+  const short: Record<string, [string, string]> = { summary: ['Profile', 'Profil'], experience: ['Experience', 'Expérience'], education: ['Education', 'Formation'], technical: ['Skills', 'Compétences'], soft: ['Strengths', 'Atouts'], projects: ['Projects', 'Projets'], certifications: ['Certificates', 'Certificats'], languages: ['Languages', 'Langues'] };
   // The title hangs in the left margin, so it always travels with the first entry.
-  const look: Look = { heading: (title) => {
-    const custom = data.custom.find((c) => c.title === title);
-    const key = Object.keys(SECTION_TITLES).find((k) => SECTION_TITLES[k] === title);
-    return <View style={{ height: 0 }}><Text style={{ position: 'absolute', top: 0, left: -104, width: 96, fontWeight: 700, color: design.primary }}>{custom || !key ? title : short[key]}</Text></View>;
-  } };
+  const look: Look = { heading: (title, key) => (
+    <View style={{ height: 0 }}><Text style={{ position: 'absolute', top: 0, left: -104, width: 96, fontWeight: 700, color: design.primary }}>{short[key] ? tr(...short[key], design.lang) : title}</Text></View>
+  ) };
   return (
     <Sheet design={design}>
       <View style={{ borderBottomWidth: 4, borderBottomColor: design.primary, paddingBottom: 10, marginBottom: 16, flexDirection: 'row', justifyContent: 'space-between', columnGap: 16 }}>

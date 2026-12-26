@@ -4,14 +4,15 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { useStore } from '../../store/useStore';
 import { coverFor } from '../preview/covers';
-import { getTemplate, type Category } from '../templates/meta';
+import { categoryLabel, getTemplate, type Category } from '../templates/meta';
+import { tr } from '../../i18n';
 import { KEYS, ring, spring, type Pose } from './physics';
 import './folio.css';
 
 const BOOKS = ['corporate', 'minimal', 'designer', 'academic', 'executive', 'contemporary', 'portfolio', 'researcher', 'management', 'twocolumn', 'visual', 'graduate'].map(getTemplate);
 const CATEGORIES: Category[] = ['Professional', 'Modern', 'Creative', 'Academic'];
 const TILTS = [-16, 12, -8, 15, -13, 9, -18, 11, -6, 17, -12, 7];
-const TOSS = ['Nice throw.', 'It always comes back.', 'Gravity: optional.'];
+const tosses = () => tr(['Nice throw.', 'It always comes back.', 'Gravity: optional.'], ['Joli lancer.', 'Il revient toujours.', 'Gravité\u00a0: facultative.']);
 const SEEDS = BOOKS.map((_, i) => Math.sin(i * 91.7) * 0.5 + 0.5);
 const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
@@ -48,7 +49,7 @@ export default function Folio() {
   const shelfButton = useRef<HTMLButtonElement>(null);
   const toastTimer = useRef(0);
 
-  const matches = BOOKS.map((b, i) => (!category || b.category === category) && fold(`${b.name} ${b.category} ${b.blurb}`).includes(fold(query.trim())) ? i : -1).filter((i) => i >= 0);
+  const matches = BOOKS.map((b, i) => (!category || b.category === category) && fold(`${b.name} ${categoryLabel(b.category)} ${b.blurb}`).includes(fold(query.trim())) ? i : -1).filter((i) => i >= 0);
 
   const sim = useRef({
     p: BOOKS.map(zero), v: BOOKS.map(zero), tilts: [...TILTS], phase: 0, phaseV: 0, mx: 0.5, my: 0.5, px: -999, py: -999,
@@ -92,7 +93,7 @@ export default function Folio() {
     s.tilts = s.tilts.map(() => Math.random() * 36 - 18);
     s.phaseV += 0.06;
     for (const v of s.v) { v.x += (Math.random() - 0.5) * 900; v.y += (Math.random() - 0.5) * 700; v.rz += (Math.random() - 0.5) * 300; }
-    say('Shelf shuffled');
+    say(tr('Shelf shuffled', 'Étagère mélangée'));
   };
 
   // Covers are real renders of each template, loaded once the section is close.
@@ -299,7 +300,7 @@ export default function Folio() {
     label.style.opacity = s.hover < 0 ? '0' : '1';
     root.current!.style.cursor = d && d.i >= 0 ? 'grabbing' : s.hover >= 0 ? 'pointer' : '';
     if (s.hover >= 0) {
-      label.textContent = `${BOOKS[s.hover].name} · ${BOOKS[s.hover].category}`;
+      label.textContent = `${BOOKS[s.hover].name} · ${categoryLabel(BOOKS[s.hover].category)}`;
       label.style.transform = `translate(${Math.min(q.x + 16, q.w - 220)}px,${q.y + 20}px)`;
     }
   };
@@ -309,7 +310,7 @@ export default function Folio() {
     if (!d || d.i < 0) return;
     if (e.type === 'pointerup' && d.moved < 6) { openBook(d.i); return; }
     s.v[d.i].x = d.vx * 60; s.v[d.i].y = d.vy * 60;
-    say(TOSS[Math.floor(Math.random() * TOSS.length)]);
+    say(tosses()[Math.floor(Math.random() * 3)]);
   };
 
   /* ---------- shelf and search ---------- */
@@ -317,8 +318,8 @@ export default function Folio() {
     const b = BOOKS[i];
     const had = favorites.includes(b.id);
     toggleFavorite(b.id);
-    if (had) { say('Removed from your shelf'); return; }
-    say('Added to your shelf');
+    if (had) { say(tr('Removed from your shelf', 'Retiré de votre étagère')); return; }
+    say(tr('Added to your shelf', 'Ajouté à votre étagère'));
     const from = els.current[i]?.getBoundingClientRect(), to = shelfButton.current!.getBoundingClientRect();
     if (reduce || !from || !images[b.id]) return;
     const clone = Object.assign(document.createElement('img'), { src: images[b.id], className: 'fr-fly', alt: '' });
@@ -348,33 +349,33 @@ export default function Folio() {
       onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
       onPointerLeave={() => { sim.current.hover = -1; sim.current.px = -999; tip.current!.style.opacity = '0'; }}>
       <header className="fr-top">
-        <span className="fr-count">16 templates · 4 styles</span>
-        <h2 id="featured-title" className="fr-mark">Featured<br />Templates</h2>
+        <span className="fr-count">{tr('16 templates · 4 styles', '16 modèles · 4 styles')}</span>
+        <h2 id="featured-title" className="fr-mark">{tr('Featured', 'Modèles')}<br />{tr('Templates', 'à la une')}</h2>
         <div className="fr-search">
           <Search size={15} />
-          <input ref={input} value={query} placeholder="Search templates" aria-label="Search featured templates"
+          <input ref={input} value={query} placeholder={tr('Search templates', 'Rechercher un modèle')} aria-label={tr('Search featured templates', 'Rechercher parmi les modèles à la une')}
             onChange={(e) => { setQuery(e.target.value); setPointed(0); setFocus(null); }} onFocus={() => setTyping(true)} onBlur={() => setTyping(false)} onKeyDown={searchKeys} />
           <kbd>/</kbd>
           {typing && query.trim() && (
             <div className="fr-drop" onPointerDown={(e) => e.preventDefault()}>
               {results.slice(0, 5).map((i, n) => (
                 <button key={BOOKS[i].id} className={n === pointed ? 'on' : ''} onClick={() => openBook(i)}>
-                  {cover(BOOKS[i].id)}<span><b><Mark text={BOOKS[i].name} query={query.trim()} /></b><small><Mark text={BOOKS[i].category} query={query.trim()} /></small></span>
+                  {cover(BOOKS[i].id)}<span><b><Mark text={BOOKS[i].name} query={query.trim()} /></b><small><Mark text={categoryLabel(BOOKS[i].category)} query={query.trim()} /></small></span>
                 </button>
               ))}
-              {!results.length && <p>No templates match “{query.trim()}”. <Link to="/templates">Browse all 16</Link></p>}
+              {!results.length && <p>{tr(`No templates match “${query.trim()}”.`, `Aucun modèle pour «\u00a0${query.trim()}\u00a0».`)} <Link to="/templates">{tr('Browse all 16', 'Voir les 16')}</Link></p>}
             </div>
           )}
         </div>
         <div className="fr-shelf">
-          <button ref={shelfButton} className="fr-pill" aria-expanded={shelf} onClick={() => setShelf((v) => !v)}>My Shelf <b>{saved.length}</b></button>
+          <button ref={shelfButton} className="fr-pill" aria-expanded={shelf} onClick={() => setShelf((v) => !v)}>{tr('My Shelf', 'Mon étagère')} <b>{saved.length}</b></button>
           {shelf && (
             <div className="fr-drop">
               {saved.map((t) => {
                 const i = BOOKS.indexOf(t);
-                return <button key={t.id} onClick={() => (i >= 0 ? openBook(i) : navigate('/templates'))}>{cover(t.id)}<span><b>{t.name}</b><small>{t.category}</small></span></button>;
+                return <button key={t.id} onClick={() => (i >= 0 ? openBook(i) : navigate('/templates'))}>{cover(t.id)}<span><b>{t.name}</b><small>{categoryLabel(t.category)}</small></span></button>;
               })}
-              {!saved.length && <p>Your shelf is empty. Open a book and add it.</p>}
+              {!saved.length && <p>{tr('Your shelf is empty. Open a book and add it.', 'Votre étagère est vide. Ouvrez un livre et ajoutez-le.')}</p>}
             </div>
           )}
         </div>
@@ -382,26 +383,26 @@ export default function Folio() {
 
       <div className="fr-hero">
         <p className="fr-head">
-          <span><span>One Shelf for</span></span>
-          <span><span>Every <button className="fr-mini" aria-label="Shuffle the shelf" onClick={shuffle}><span key={mini} style={{ '--c': next.primary } as CSSProperties}>{cover(next.id)}</span></button> Career Story.</span></span>
+          <span><span>{tr('One Shelf for', 'Une étagère pour')}</span></span>
+          <span><span>{tr('Every', 'chaque')} <button className="fr-mini" aria-label={tr('Shuffle the shelf', 'Mélanger l’étagère')} onClick={shuffle}><span key={mini} style={{ '--c': next.primary } as CSSProperties}>{cover(next.id)}</span></button> {tr('Career Story.', 'parcours.')}</span></span>
         </p>
-        <p className="fr-sub">CV templates you can pick up, open and make your own.</p>
-        <button className="fr-cta" onClick={() => arrange(mode === 'orbit' ? 'grid' : 'orbit')}>{mode === 'orbit' ? 'View Collections' : 'Back to Orbit'} <ArrowRight size={16} /></button>
+        <p className="fr-sub">{tr('CV templates you can pick up, open and make your own.', 'Des modèles de CV à saisir, ouvrir et vous approprier.')}</p>
+        <button className="fr-cta" onClick={() => arrange(mode === 'orbit' ? 'grid' : 'orbit')}>{mode === 'orbit' ? tr('View Collections', 'Voir la collection') : tr('Back to Orbit', 'Retour à l’orbite')} <ArrowRight size={16} /></button>
         <div className="fr-chips">
-          {CATEGORIES.map((c) => <button key={c} aria-pressed={category === c} onClick={() => setCategory(category === c ? null : c)}>{c} {BOOKS.filter((b) => b.category === c).length}</button>)}
+          {CATEGORIES.map((c) => <button key={c} aria-pressed={category === c} onClick={() => setCategory(category === c ? null : c)}>{categoryLabel(c)} {BOOKS.filter((b) => b.category === c).length}</button>)}
         </div>
       </div>
 
       <div className="fr-shadows" aria-hidden="true">{BOOKS.map((b, i) => <div key={b.id} ref={(el) => { shadows.current[i] = el; }} />)}</div>
       <div className="fr-stage">
         {BOOKS.map((b, i) => (
-          <div key={b.id} ref={(el) => { els.current[i] = el; }} className="fr-book" role="button" aria-label={`Open ${b.name} template`}
+          <div key={b.id} ref={(el) => { els.current[i] = el; }} className="fr-book" role="button" aria-label={tr(`Open ${b.name} template`, `Ouvrir le modèle ${b.name}`)}
             tabIndex={matches.includes(i) && focus === null ? 0 : -1} style={{ '--c': b.primary, '--c2': b.secondary } as CSSProperties}
             onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openBook(i); } }}>
             <div className="fr-3d">
               <i className="back" /><i className="top" /><i className="bottom" /><i className="fore" />
               <i className="spine"><em>{b.name}</em></i>
-              <div className="page1"><small>{b.category}</small><strong>{b.name}</strong><p>{b.blurb}</p><small>{b.ats ? 'ATS-friendly' : 'Designed layout'} · {b.font}</small></div>
+              <div className="page1"><small>{categoryLabel(b.category)}</small><strong>{b.name}</strong><p>{b.blurb}</p><small>{b.ats ? tr('ATS-friendly', 'Compatible ATS') : tr('Designed layout', 'Mise en page design')} · {b.font}</small></div>
               <div className="front">{cover(b.id, <span className="sheen" />)}<span className="inside"><b>CVCraft</b></span></div>
             </div>
           </div>
@@ -413,28 +414,28 @@ export default function Folio() {
       {book && focus !== null && (
         <>
           <div className="fr-panel" key={book.id}>
-            <span className="fr-kicker">{book.category} · Template</span>
+            <span className="fr-kicker">{categoryLabel(book.category)} · {tr('Template', 'Modèle')}</span>
             <h3>{book.name}</h3>
-            <span className="fr-by">Set in {book.font}</span>
-            <div className="fr-meta"><span><b>{book.ats ? 'Yes' : 'No'}</b>ATS-friendly</span><span><b>{book.photo ? 'Yes' : 'No'}</b>Photo</span><span><b>A4</b>or Letter</span></div>
-            <p className="fr-note">{book.blurb} Your details stay the same when you switch templates.</p>
+            <span className="fr-by">{tr('Set in', 'Police')} {book.font}</span>
+            <div className="fr-meta"><span><b>{book.ats ? tr('Yes', 'Oui') : tr('No', 'Non')}</b>{tr('ATS-friendly', 'Compatible ATS')}</span><span><b>{book.photo ? tr('Yes', 'Oui') : tr('No', 'Non')}</b>Photo</span><span><b>A4</b>{tr('or Letter', 'ou Lettre')}</span></div>
+            <p className="fr-note">{book.blurb} {tr('Your details stay the same when you switch templates.', 'Vos informations restent les mêmes quand vous changez de modèle.')}</p>
             <div className="fr-actions">
-              <button className="fr-cta" onClick={() => { const s = useStore.getState(); if (s.cvs.some((c) => c.id === s.currentId)) s.applyTemplate(book.id); else s.createCV(book.id); navigate('/builder'); }}>Use this template</button>
-              <button onClick={() => { sim.current.peek = !sim.current.peek; }}>Read sample</button>
-              <button className={favorites.includes(book.id) ? 'saved' : ''} onClick={() => save(focus)}>{favorites.includes(book.id) ? <>On your shelf <Check size={14} /></> : 'Add to shelf'}</button>
+              <button className="fr-cta" onClick={() => { const s = useStore.getState(); if (s.cvs.some((c) => c.id === s.currentId)) s.applyTemplate(book.id); else s.createCV(book.id); navigate('/builder'); }}>{tr('Use this template', 'Utiliser ce modèle')}</button>
+              <button onClick={() => { sim.current.peek = !sim.current.peek; }}>{tr('Read sample', 'Lire l’exemple')}</button>
+              <button className={favorites.includes(book.id) ? 'saved' : ''} onClick={() => save(focus)}>{favorites.includes(book.id) ? <>{tr('On your shelf', 'Sur votre étagère')} <Check size={14} /></> : tr('Add to shelf', 'Ajouter à l’étagère')}</button>
             </div>
           </div>
-          <button className="fr-close" aria-label="Close" onClick={() => setFocus(null)}><X size={18} /></button>
+          <button className="fr-close" aria-label={tr('Close', 'Fermer')} onClick={() => setFocus(null)}><X size={18} /></button>
           <div className="fr-nav">
-            <button aria-label="Previous book" onClick={() => stepBook(-1)}><ArrowLeft size={18} /></button>
-            <button aria-label="Next book" onClick={() => stepBook(1)}><ArrowRight size={18} /></button>
+            <button aria-label={tr('Previous book', 'Livre précédent')} onClick={() => stepBook(-1)}><ArrowLeft size={18} /></button>
+            <button aria-label={tr('Next book', 'Livre suivant')} onClick={() => stepBook(1)}><ArrowRight size={18} /></button>
           </div>
         </>
       )}
 
-      <span className="fr-hints">Drag to throw · Drag space to spin · Click to open</span>
-      <div className="fr-switch" role="group" aria-label="Layout">
-        {(['orbit', 'grid'] as const).map((m) => <button key={m} aria-pressed={mode === m} onClick={() => arrange(m)}>{m === 'orbit' ? 'Orbit' : 'Grid'}</button>)}
+      <span className="fr-hints">{tr('Drag to throw · Drag space to spin · Click to open', 'Glissez pour lancer · Faites tourner le fond · Cliquez pour ouvrir')}</span>
+      <div className="fr-switch" role="group" aria-label={tr('Layout', 'Disposition')}>
+        {(['orbit', 'grid'] as const).map((m) => <button key={m} aria-pressed={mode === m} onClick={() => arrange(m)}>{m === 'orbit' ? tr('Orbit', 'Orbite') : tr('Grid', 'Grille')}</button>)}
       </div>
       <div className={`fr-toast ${toast ? 'on' : ''}`} role="status">{toast}</div>
     </section>

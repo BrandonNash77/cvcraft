@@ -1,6 +1,7 @@
 import { Image, Link, Page, Text, View } from '@react-pdf/renderer';
 import type { Style } from '@react-pdf/types';
 import type { ReactNode } from 'react';
+import { tr, word, type Lang } from '../../i18n';
 import type { CVData, Design } from '../../types/cv';
 import { dateRange, formatDate, lines, sectionTitle } from '../../utils/cv';
 
@@ -8,7 +9,7 @@ export interface TemplateProps { data: CVData; design: Design }
 export type Entry = 'stack' | 'split' | 'datesLeft' | 'timeline' | 'card';
 export type Skills = 'inline' | 'list' | 'chips' | 'meters';
 export interface Look {
-  heading: (title: string) => ReactNode;
+  heading: (title: string, key: string) => ReactNode;
   entry?: Entry; skills?: Skills;
   color?: string; muted?: string; accent?: string;
 }
@@ -48,7 +49,7 @@ export const Photo = ({ data, design, size = 70, style }: TemplateProps & { size
 
 /** Shrinks the name when its longest word would not fit a narrow column. */
 export const Name = ({ data, size = 2.4, style }: { data: CVData; size?: number; style?: Style }) => {
-  const name = data.personal.fullName || 'Your Name';
+  const name = data.personal.fullName || tr('Your Name', 'Votre nom');
   const longest = Math.max(...name.split(/\s+/).map((w) => w.length));
   const fit = size * Math.min(1, Math.max(0.5, 12 / longest));
   return <Text style={{ fontSize: 10 * fit, fontWeight: 700, lineHeight: 1.15, marginBottom: fit * 1.5, ...style }}>{name}</Text>;
@@ -70,13 +71,14 @@ function Bullets({ text, color }: { text: string; color: string }) {
 
 interface Item { id: string; title: string; sub?: string; date?: string; text?: string; bullets?: string; links?: string[] }
 
-function itemsFor(data: CVData, key: string): Item[] {
+function itemsFor(data: CVData, key: string, lang: Lang): Item[] {
+  const l = (en: string, fr: string) => tr(en, fr, lang);
   const join = (...v: string[]) => v.filter(Boolean).join(' · ');
   switch (key) {
-    case 'experience': return data.experience.map((e) => ({ id: e.id, title: e.jobTitle || 'Role', sub: join(e.company, e.location, e.employmentType), date: dateRange(e.start, e.end, e.current), text: e.description, bullets: e.achievements }));
-    case 'education': return data.education.map((e) => ({ id: e.id, title: [e.degree, e.field].filter(Boolean).join(', ') || 'Qualification', sub: join(e.institution, e.location, e.grade && `Grade: ${e.grade}`), date: dateRange(e.start, e.end), text: e.description }));
-    case 'projects': return data.projects.map((p) => ({ id: p.id, title: p.title || 'Project', sub: p.technologies, text: p.description, links: [p.url, p.repo].filter(Boolean) }));
-    case 'certifications': return data.certifications.map((c) => ({ id: c.id, title: c.name || 'Certification', sub: c.issuer, date: [formatDate(c.issued), c.expires && `Expires ${formatDate(c.expires)}`].filter(Boolean).join(' · '), links: [c.url].filter(Boolean) }));
+    case 'experience': return data.experience.map((e) => ({ id: e.id, title: e.jobTitle || l('Role', 'Poste'), sub: join(e.company, e.location, word(e.employmentType, lang)), date: dateRange(e.start, e.end, e.current, lang), text: e.description, bullets: e.achievements }));
+    case 'education': return data.education.map((e) => ({ id: e.id, title: [e.degree, e.field].filter(Boolean).join(', ') || l('Qualification', 'Diplôme'), sub: join(e.institution, e.location, e.grade && l(`Grade: ${e.grade}`, `Mention\u00a0: ${e.grade}`)), date: dateRange(e.start, e.end, false, lang), text: e.description }));
+    case 'projects': return data.projects.map((p) => ({ id: p.id, title: p.title || l('Project', 'Projet'), sub: p.technologies, text: p.description, links: [p.url, p.repo].filter(Boolean) }));
+    case 'certifications': return data.certifications.map((c) => ({ id: c.id, title: c.name || 'Certification', sub: c.issuer, date: [formatDate(c.issued, lang), c.expires && l(`Expires ${formatDate(c.expires, lang)}`, `Expire\u00a0: ${formatDate(c.expires, lang)}`)].filter(Boolean).join(' · '), links: [c.url].filter(Boolean) }));
     default: return (data.custom.find((c) => c.id === key)?.items ?? []).map((i) => ({ id: i.id, title: i.title, sub: i.subtitle, date: i.date, text: i.description }));
   }
 }
@@ -122,7 +124,7 @@ function EntryView({ item, look, design }: { item: Item; look: Look; design: Des
 function SkillsView({ items, look, design }: { items: { id: string; name: string; level?: string; group?: string }[]; look: Look; design: Design }) {
   const style = look.skills ?? 'inline';
   const accent = look.accent ?? design.primary;
-  const label = (s: (typeof items)[number]) => (s.level ? `${s.name} (${s.level})` : s.name);
+  const label = (s: (typeof items)[number]) => (s.level ? `${s.name} (${word(s.level, design.lang)})` : s.name);
   if (style === 'chips')
     return (
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4 }}>
@@ -143,12 +145,12 @@ function SkillsView({ items, look, design }: { items: { id: string; name: string
   if (style === 'list') return <>{items.map((s) => <Text key={s.id}>{label(s)}</Text>)}</>;
   const groups = [...new Set(items.map((s) => s.group ?? ''))];
   return <>{groups.map((g) => (
-    <Text key={g}>{g ? <Text style={{ fontWeight: 700 }}>{g}: </Text> : null}{items.filter((s) => (s.group ?? '') === g).map(label).join(', ')}</Text>
+    <Text key={g}>{g ? <Text style={{ fontWeight: 700 }}>{g}{tr(': ', '\u00a0: ', design.lang)}</Text> : null}{items.filter((s) => (s.group ?? '') === g).map(label).join(', ')}</Text>
   ))}</>;
 }
 
 export function Section({ sectionKey: key, data, design, look }: TemplateProps & { sectionKey: string; look: Look }) {
-  const heading = look.heading(sectionTitle(data, key));
+  const heading = look.heading(sectionTitle(data, key, design.lang), key);
   const box = { marginBottom: design.sectionSpacing, color: look.color };
   const skills = key === 'technical' ? data.technical.map((x) => ({ ...x, group: x.category }))
     : key === 'soft' ? data.soft : key === 'languages' ? data.languages : null;
@@ -166,7 +168,7 @@ export function Section({ sectionKey: key, data, design, look }: TemplateProps &
     );
   }
 
-  const items = itemsFor(data, key);
+  const items = itemsFor(data, key, design.lang!);
   const [first, ...rest] = items;
   const view = (item: Item) => <EntryView key={item.id} item={item} look={look} design={design} />;
   return (

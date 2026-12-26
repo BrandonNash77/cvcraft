@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect } from 'react';
 import { HashRouter, MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { tr, useLang } from './i18n';
 import Toasts from './components/common/Toasts';
 import Navbar from './components/navigation/Navbar';
 import Auth from './pages/Authentication/Auth';
@@ -11,14 +12,15 @@ const Builder = lazy(() => import('./pages/Builder/Builder'));
 const Templates = lazy(() => import('./pages/Templates/Templates'));
 
 function Pages() {
+  const lang = useLang((s) => s.lang);
   const location = useLocation();
   useEffect(() => {
     // Links to a homepage section do their own scrolling.
     if (!(location.state as { section?: string } | null)?.section) window.scrollTo(0, 0);
   }, [location.pathname]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <main key={location.pathname} className="page">
-      <Suspense fallback={<div className="center"><span className="spinner" aria-label="Loading" /></div>}>
+    <main key={`${location.pathname}:${lang}`} className="page">
+      <Suspense fallback={<div className="center"><span className="spinner" aria-label={tr('Loading', 'Chargement')} /></div>}>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/templates" element={<Templates />} />
@@ -39,6 +41,11 @@ const Router = 'claude' in window ? MemoryRouter : HashRouter;
 export default function App() {
   const theme = useStore((s) => s.theme);
   useEffect(() => { document.documentElement.dataset.theme = theme; }, [theme]);
+  const lang = useLang((s) => s.lang);
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    document.title = tr('CVCraft – CV Builder', 'CVCraft – Créateur de CV', lang);
+  }, [lang]);
   return (
     <Router>
       <Navbar />

@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
+import { tr } from '../i18n';
 import { localAdapter } from '../services/storage';
 import type { CVData, CVDocument, Design } from '../types/cv';
 import { defaultDesign, newDocument, uid } from '../utils/cv';
@@ -34,7 +35,7 @@ export const useStore = create<State>()(persist((set, get) => {
     cvs: [], currentId: null, favorites: [],
     theme: window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light',
     createCV: (templateId = 'corporate') => {
-      const cv = newDocument(`My CV ${get().cvs.length + 1}`, designFor(templateId));
+      const cv = newDocument(tr(`My CV ${get().cvs.length + 1}`, `Mon CV ${get().cvs.length + 1}`), designFor(templateId));
       set((s) => ({ cvs: [cv, ...s.cvs], currentId: cv.id }));
       return cv.id;
     },
@@ -46,12 +47,12 @@ export const useStore = create<State>()(persist((set, get) => {
       const t = getTemplate(id);
       return { design: { ...cv.design, templateId: id, primary: t.primary, secondary: t.secondary, font: t.font } };
     }),
-    resetDesign: () => edit((cv) => ({ design: { ...designFor(cv.design.templateId), paper: cv.design.paper } })),
+    resetDesign: () => edit((cv) => ({ design: { ...designFor(cv.design.templateId), paper: cv.design.paper, lang: cv.design.lang } })),
     replaceData: (data) => edit(() => ({ data })),
     renameCV: (id, name) => set((s) => ({ cvs: s.cvs.map((c) => (c.id === id ? { ...c, name, updatedAt: Date.now() } : c)) })),
     duplicateCV: (id) => set((s) => {
       const src = s.cvs.find((c) => c.id === id);
-      return src ? { cvs: [{ ...structuredClone(src), id: uid(), name: `${src.name} (copy)`, updatedAt: Date.now() }, ...s.cvs] } : s;
+      return src ? { cvs: [{ ...structuredClone(src), id: uid(), name: tr(`${src.name} (copy)`, `${src.name} (copie)`), updatedAt: Date.now() }, ...s.cvs] } : s;
     }),
     deleteCV: (id) => set((s) => ({ cvs: s.cvs.filter((c) => c.id !== id), currentId: s.currentId === id ? null : s.currentId })),
     addCVs: (cvs) => set((s) => ({ cvs: [...cvs, ...s.cvs] })),

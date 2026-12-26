@@ -75,3 +75,12 @@ h1,h2,h3{font-weight:600;letter-spacing:-.02em}h1,.wrap.block>h2,.cta h2{color:v
  .sheet-poster{height:46svh}.sheet-close{left:20px;top:22px}.sheet-text h2{font-size:42px}
 }
 @media(max-width:360px){.nav .btn{white-space:nowrap;letter-spacing:.02em;padding-inline:8px}}
+
+.lang-btn{font:700 11px/1 var(--sans);letter-spacing:.06em;color:var(--accent)}
+.cta-short{display:none}
+@media(max-width:440px){html[lang=fr] .cta-long{display:none}html[lang=fr] .cta-short{display:inline}html[lang=fr] .nav{gap:6px}}
+html[lang=fr] .kicker span{display:inline-block;line-height:1.7}
+.nav>.lang-btn+.icon-btn:not(.menu-btn){margin-left:0}
+.logo{display:block;flex:none;object-fit:contain}
+.foot-brand{display:flex;align-items:center;gap:7px}
+@media(max-width:360px){.brand .logo{width:30px;height:30px}}

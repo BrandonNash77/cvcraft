@@ -28,3 +28,7 @@ then set `VITE_AI_ENDPOINT` to the function URL. The API key stays on the server
 - Fonts cover Latin characters only (English, French and other western European languages).
 - Accounts and AI help are untested without real keys.
 - "ATS-friendly" means single column with standard headings; it is not a guarantee.
+
+## Languages
+
+The site is in English and French. It follows the browser language at first, and the FR/EN button in the header changes it. Each CV can also keep its own language (Design → CV language). Text is written as pairs with `tr('English', 'Français')` from `src/i18n.ts`. Text you type into a CV is never translated.

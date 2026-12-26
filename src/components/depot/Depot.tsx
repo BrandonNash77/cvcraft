@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { tr } from '../../i18n';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 import type { Crate, Drop, Rect } from './scene';
 import './depot.css';
@@ -60,7 +61,7 @@ export default function Depot({ id, word, heading, eyebrow, items, drops = [] }:
       <h2 id={`${id}-title`} className="sr-only">{heading}</h2>
       <div ref={wordBox} className="depot-word" aria-hidden="true"><span ref={wordText}>{word}</span></div>
       <canvas ref={canvas} aria-hidden="true" />
-      <span ref={pill} className="depot-pill" aria-hidden="true">Pick a container ↓</span>
+      <span ref={pill} className="depot-pill" aria-hidden="true">{tr('Pick a container ↓', 'Choisissez un conteneur ↓')}</span>
       <span className="depot-eyebrow">{eyebrow}</span>
       <div ref={card} className={`depot-card ${shown ? 'on' : ''} ${tight ? 'tight' : ''}`} aria-live="polite">
         {item && shown && (
@@ -73,7 +74,7 @@ export default function Depot({ id, word, heading, eyebrow, items, drops = [] }:
         )}
       </div>
       <div className="depot-menu">
-        {items.map((i) => <button key={i.id} onClick={() => api.current?.pick(i.id)} aria-expanded={shown && openId === i.id}>Open {i.name}</button>)}
+        {items.map((i) => <button key={i.id} onClick={() => api.current?.pick(i.id)} aria-expanded={shown && openId === i.id}>{tr('Open', 'Ouvrir\u00a0:')} {i.name}</button>)}
       </div>
       {failed && <ul className="depot-list">{items.map((i) => <li key={i.id}><h3>{i.title}</h3><p>{i.body}</p>{i.action}</li>)}</ul>}
     </section>

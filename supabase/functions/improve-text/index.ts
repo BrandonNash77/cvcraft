@@ -17,7 +17,7 @@ Deno.serve(async (req) => {
     headers: { 'x-api-key': Deno.env.get('ANTHROPIC_API_KEY')!, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
     body: JSON.stringify({
       model: 'claude-haiku-5-5', max_tokens: 1000,
-      system: 'Improve the grammar, clarity and action verbs of this CV text. Never add qualifications, numbers, employers, achievements or certifications that are not in it. Return only the rewritten text.',
+      system: 'Improve the grammar, clarity and action verbs of this CV text. Never add qualifications, numbers, employers, achievements or certifications that are not in it. Reply in the same language as the text (English or French). Return only the rewritten text.',
       messages: [{ role: 'user', content: text }],
     }),
   });

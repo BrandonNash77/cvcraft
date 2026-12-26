@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { tr } from '../i18n';
 import type { CVDocument } from '../types/cv';
 import { DEFAULT_ORDER, defaultDesign, emptyData, uid } from '../utils/cv';
 
@@ -25,17 +26,18 @@ const design = z.object({
   margin: z.number().min(20).max(70).default(base.margin), lineHeight: z.number().min(1.1).max(1.9).default(base.lineHeight),
   showPhoto: z.boolean().default(true), paper: z.enum(['A4', 'LETTER']).default('A4'),
   order: z.array(z.string()).default(base.order), hidden: z.array(z.string()).default([]),
+  lang: z.enum(['en', 'fr']).optional(),
 });
 const backup = z.object({ app: z.literal('cvcraft'), cvs: z.array(z.object({ name: s, data, design })).min(1).max(100) });
 
 export const toBackup = (cvs: CVDocument[]) => JSON.stringify({ app: 'cvcraft', version: 1, cvs }, null, 2);
 
 export function parseBackup(text: string): CVDocument[] {
-  if (text.length > 8_000_000) throw new Error('That file is too large.');
+  if (text.length > 8_000_000) throw new Error(tr('That file is too large.', 'Ce fichier est trop volumineux.'));
   let json: unknown;
-  try { json = JSON.parse(text); } catch { throw new Error('That file is not valid JSON.'); }
+  try { json = JSON.parse(text); } catch { throw new Error(tr('That file is not valid JSON.', 'Ce fichier n’est pas un JSON valide.')); }
   const result = backup.safeParse(json);
-  if (!result.success) throw new Error('That file is not a CVCraft backup.');
+  if (!result.success) throw new Error(tr('That file is not a CVCraft backup.', 'Ce fichier n’est pas une sauvegarde CVCraft.'));
   return result.data.cvs.map((cv) => {
     // Repair anything that would hide or duplicate content: ids, custom section keys and section order.
     const withId = <T extends { id: string }>(list: T[]) => list.map((x) => ({ ...x, id: x.id || uid() }));
@@ -44,7 +46,7 @@ export function parseBackup(text: string): CVDocument[] {
     const known = [...DEFAULT_ORDER, ...custom.map((c) => c.id)];
     const order = [...new Set([...cv.design.order.filter((k) => known.includes(k)), ...known])];
     return {
-      name: cv.name.trim() || 'Imported CV', id: uid(), updatedAt: Date.now(), design: { ...cv.design, order },
+      name: cv.name.trim() || tr('Imported CV', 'CV importé'), id: uid(), updatedAt: Date.now(), design: { ...cv.design, order },
       data: { ...d, custom, experience: withId(d.experience), education: withId(d.education), technical: withId(d.technical), soft: withId(d.soft), projects: withId(d.projects), certifications: withId(d.certifications), languages: withId(d.languages) },
     };
   });

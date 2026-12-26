@@ -30,7 +30,7 @@ export type FontName = 'Inter' | 'Lora' | 'Merriweather' | 'Source Sans';
 export interface Design {
   templateId: string; primary: string; secondary: string; font: FontName; fontSize: number;
   sectionSpacing: number; margin: number; lineHeight: number; showPhoto: boolean;
-  paper: 'A4' | 'LETTER'; order: string[]; hidden: string[];
+  paper: 'A4' | 'LETTER'; lang?: 'en' | 'fr'; /** language of the CV headings; unset follows the site */ order: string[]; hidden: string[];
 }
 export interface CVDocument { id: string; name: string; updatedAt: number; data: CVData; design: Design }
 export type ListKey = 'experience' | 'education' | 'technical' | 'soft' | 'projects' | 'certifications' | 'languages';
