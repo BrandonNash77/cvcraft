@@ -3,7 +3,9 @@ import { HashRouter, MemoryRouter, Route, Routes, useLocation } from 'react-rout
 import { tr, useLang } from './i18n';
 import Toasts from './components/common/Toasts';
 import Navbar from './components/navigation/Navbar';
+import AccountSession from './pages/Authentication/AccountSession';
 import Auth from './pages/Authentication/Auth';
+import { Forgot, Reset } from './pages/Authentication/Password';
 import Dashboard from './pages/Dashboard/Dashboard';
 import Home from './pages/Home/Home';
 import { useStore } from './store/useStore';
@@ -28,6 +30,8 @@ function Pages() {
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/login" element={<Auth mode="login" />} />
           <Route path="/signup" element={<Auth mode="signup" />} />
+          <Route path="/forgot" element={<Forgot />} />
+          <Route path="/reset" element={<Reset />} />
           <Route path="*" element={<Home />} />
         </Routes>
       </Suspense>
@@ -49,6 +53,7 @@ export default function App() {
   return (
     <Router>
       <Navbar />
+      <AccountSession />
       <Pages />
       <Toasts />
     </Router>

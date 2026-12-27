@@ -8,6 +8,7 @@ import Thumbnail from '../../components/preview/Thumbnail';
 import { tr } from '../../i18n';
 import { parseBackup, toBackup } from '../../services/backup';
 import { saveFile } from '../../services/download';
+import { useAuth } from '../../store/useAuth';
 import { useStore } from '../../store/useStore';
 import { toast } from '../../store/useToast';
 import type { CVDocument } from '../../types/cv';
@@ -16,6 +17,7 @@ export default function Dashboard() {
   const { cvs, createCV, openCV, renameCV, duplicateCV, deleteCV, addCVs } = useStore();
   const [dialog, setDialog] = useState<{ type: 'preview' | 'rename' | 'delete' | 'export'; cv: CVDocument } | null>(null);
   const [name, setName] = useState('');
+  const user = useAuth((s) => s.user);
   const file = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
   const edit = (id: string) => { openCV(id); navigate('/builder'); };
@@ -78,7 +80,9 @@ export default function Dashboard() {
       )}
       {dialog?.type === 'delete' && (
         <Modal title={tr('Delete CV?', 'Supprimer ce CV\u00a0?')} onClose={close}>
-          <p>{tr(`“${dialog.cv.name}” will be removed from this browser. This cannot be undone.`, `«\u00a0${dialog.cv.name}\u00a0» sera supprimé de ce navigateur. Cette action est irréversible.`)}</p>
+          <p>{user
+            ? tr(`“${dialog.cv.name}” will be removed from your account and all your devices. This cannot be undone.`, `«\u00a0${dialog.cv.name}\u00a0» sera supprimé de votre compte et de tous vos appareils. Cette action est irréversible.`)
+            : tr(`“${dialog.cv.name}” will be removed from this browser. This cannot be undone.`, `«\u00a0${dialog.cv.name}\u00a0» sera supprimé de ce navigateur. Cette action est irréversible.`)}</p>
           <div className="row"><button className="btn" onClick={close}>{tr('Keep it', 'Le garder')}</button><button className="btn danger-fill" onClick={() => { deleteCV(dialog.cv.id); close(); toast(tr('CV deleted', 'CV supprimé')); }}>{tr('Delete', 'Supprimer')}</button></div>
         </Modal>
       )}

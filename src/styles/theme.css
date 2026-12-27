@@ -79,8 +79,12 @@ h1,h2,h3{font-weight:600;letter-spacing:-.02em}h1,.wrap.block>h2,.cta h2{color:v
 .lang-btn{font:700 11px/1 var(--sans);letter-spacing:.06em;color:var(--accent)}
 .cta-short{display:none}
 @media(max-width:440px){html[lang=fr] .cta-long{display:none}html[lang=fr] .cta-short{display:inline}html[lang=fr] .nav{gap:6px}}
+@media(max-width:360px){.cta-long{display:none}.cta-short{display:inline}.nav{gap:6px}}
 html[lang=fr] .kicker span{display:inline-block;line-height:1.7}
 .nav>.lang-btn+.icon-btn:not(.menu-btn){margin-left:0}
 .logo{display:block;flex:none;object-fit:contain}
 .foot-brand{display:flex;align-items:center;gap:7px}
 @media(max-width:360px){.brand .logo{width:30px;height:30px}}
+.password{position:relative}.password .icon-btn{position:absolute;right:3px;top:29px;border:0;background:none}.password input{padding-right:46px!important}
+.google span{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--accent);color:var(--bg);font-weight:800;letter-spacing:0}
+.or{display:flex;align-items:center;gap:10px;margin:0;color:var(--muted);font-size:.8rem}.or::before,.or::after{content:"";flex:1;border-top:1px solid var(--line)}

@@ -16,7 +16,7 @@ import Shelf from './Shelf';
 const content = () => ({
   headline: tr('Build a Professional CV That Gets You Noticed.', 'Créez un CV professionnel qui vous fait remarquer.'),
   reasons: [
-    [Lock, tr('Your data stays with you', 'Vos données restent chez vous'), tr('CVs are stored in this browser unless you turn on a cloud account.', 'Vos CV restent dans ce navigateur, sauf si vous activez un compte en ligne.')],
+    [Lock, tr('Your data stays with you', 'Vos données restent chez vous'), tr('CVs stay in this browser unless you sign in to save them to your account.', 'Vos CV restent dans ce navigateur, sauf si vous vous connectez pour les enregistrer dans votre compte.')],
     [Download, tr('No watermark', 'Sans filigrane'), tr('The PDF contains your content and nothing else.', 'Le PDF contient votre contenu et rien d’autre.')],
     [LayoutTemplate, tr('One profile, many versions', 'Un profil, plusieurs versions'), tr('Duplicate a CV and tailor it to each job application.', 'Dupliquez un CV et adaptez-le à chaque candidature.')],
   ] as const,
@@ -26,7 +26,7 @@ const content = () => ({
     [tr('I keep one version for each kind of role.', 'Je garde une version pour chaque type de poste.'), tr('Sample engineer', 'Ingénieur fictif')],
   ],
   faq: [
-    [tr('Is my CV uploaded anywhere?', 'Mon CV est-il envoyé quelque part\u00a0?'), tr('No. It is saved in your browser. Cloud backup only happens if the site owner configures accounts and you choose to use it.', 'Non. Il est enregistré dans votre navigateur. La sauvegarde en ligne n’a lieu que si le propriétaire du site active les comptes et que vous choisissez de l’utiliser.')],
+    [tr('Is my CV uploaded anywhere?', 'Mon CV est-il envoyé quelque part\u00a0?'), tr('Only if you sign in. Without an account it stays in your browser. Signed in, it is saved to your account, and a PDF you ask to receive is sent through our email service.', 'Seulement si vous vous connectez. Sans compte, il reste dans votre navigateur. Connecté, il est enregistré dans votre compte, et le PDF que vous demandez à recevoir passe par notre service d’e-mail.')],
     [tr('Are the CVs ATS-friendly?', 'Les CV sont-ils compatibles ATS\u00a0?'), tr('Templates marked ATS use one column and standard headings. No tool can promise how a specific employer system reads a file.', 'Les modèles marqués ATS utilisent une seule colonne et des titres standards. Aucun outil ne peut garantir la façon dont le logiciel d’un employeur lira un fichier.')],
     [tr('Can I use a photo?', 'Puis-je mettre une photo\u00a0?'), tr('Some templates support one. You can hide it at any time.', 'Certains modèles le permettent. Vous pouvez la masquer à tout moment.')],
     [tr('What happens if I clear my browser?', 'Que se passe-t-il si je vide mon navigateur\u00a0?'), tr('Saved CVs are removed, so export a JSON backup from My CVs.', 'Les CV enregistrés sont supprimés\u00a0: exportez donc une sauvegarde JSON depuis «\u00a0Mes CV\u00a0».')],

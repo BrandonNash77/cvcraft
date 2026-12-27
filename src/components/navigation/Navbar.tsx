@@ -3,11 +3,13 @@ import { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { setLang, tr, useLang } from '../../i18n';
 import logo from '../../brand/logo.png';
+import { useAuth } from '../../store/useAuth';
 import { useStore } from '../../store/useStore';
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
   const lang = useLang((s) => s.lang);
+  const user = useAuth((s) => s.user);
   const theme = useStore((s) => s.theme);
   const toggle = useStore((s) => s.toggleTheme);
   const navigate = useNavigate();
@@ -22,8 +24,10 @@ export default function Navbar() {
         <button onClick={() => goTo('features')}>{tr('Features', 'Fonctionnalités')}</button>
         <button onClick={() => goTo('how')}>{tr('How It Works', 'Comment ça marche')}</button>
         <NavLink to="/dashboard" onClick={close}>{tr('My CVs', 'Mes CV')}</NavLink>
-        <NavLink to="/login" onClick={close}>{tr('Login', 'Connexion')}</NavLink>
-        <NavLink to="/signup" onClick={close}>{tr('Sign Up', 'Inscription')}</NavLink>
+        {user ? <NavLink to="/login" onClick={close}>{tr('My account', 'Mon compte')}</NavLink> : <>
+          <NavLink to="/login" onClick={close}>{tr('Login', 'Connexion')}</NavLink>
+          <NavLink to="/signup" onClick={close}>{tr('Sign Up', 'Inscription')}</NavLink>
+        </>}
       </nav>
       <button className="icon-btn lang-btn" lang={lang === 'en' ? 'fr' : 'en'} onClick={() => setLang(lang === 'en' ? 'fr' : 'en')} aria-label={tr('Passer en français', 'Switch to English')} title={tr('Français', 'English')}>{tr('FR', 'EN')}</button>
       <button className="icon-btn" onClick={toggle} aria-label={theme === 'light' ? tr('Switch to dark mode', 'Passer en mode sombre') : tr('Switch to light mode', 'Passer en mode clair')}>{theme === 'light' ? <Moon size={17} /> : <Sun size={17} />}</button>

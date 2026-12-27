@@ -1,7 +1,78 @@
-create table public.cv_backups (
-  user_id uuid primary key references auth.users on delete cascade,
-  cvs jsonb not null,
-  updated_at timestamptz not null default now()
+-- CVCraft database. Run once in the Supabase SQL editor (safe to run again).
+
+create table if not exists public.cvs (
+  user_id    uuid    not null default auth.uid() references auth.users on delete cascade,
+  id         text    not null check (char_length(id) between 1 and 64),
+  name       text    not null default '' check (char_length(name) <= 200),
+  data       jsonb   not null default '{}'::jsonb,
+  design     jsonb   not null default '{}'::jsonb,
+  updated_ms bigint  not null,
+  deleted    boolean not null default false,
+  primary key (user_id, id),
+  constraint cv_size check (octet_length(data::text) + octet_length(design::text) <= 2500000)
 );
-alter table public.cv_backups enable row level security;
-create policy "own rows" on public.cv_backups for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+-- Row level security: a signed-in person can only ever read or write their own CVs.
+alter table public.cvs enable row level security;
+revoke all on public.cvs from anon, authenticated;
+grant select, insert, update on public.cvs to authenticated;
+
+drop policy if exists "read own cvs" on public.cvs;
+drop policy if exists "add own cvs" on public.cvs;
+drop policy if exists "change own cvs" on public.cvs;
+create policy "read own cvs"   on public.cvs for select to authenticated using ((select auth.uid()) = user_id);
+create policy "add own cvs"    on public.cvs for insert to authenticated with check ((select auth.uid()) = user_id);
+create policy "change own cvs" on public.cvs for update to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+
+-- An older copy from another device never overwrites a newer one.
+create or replace function public.keep_newest_cv() returns trigger language plpgsql set search_path = '' as $$
+begin
+  if new.updated_ms < old.updated_ms then return null; end if;
+  return new;
+end $$;
+drop trigger if exists keep_newest_cv on public.cvs;
+create trigger keep_newest_cv before update on public.cvs for each row execute function public.keep_newest_cv();
+
+-- At most 300 rows per account (deleted ones included).
+create or replace function public.limit_cvs() returns trigger language plpgsql set search_path = '' as $$
+begin
+  if not exists (select 1 from public.cvs where user_id = new.user_id and id = new.id)
+     and (select count(*) from public.cvs where user_id = new.user_id) >= 300 then
+    raise exception 'CV limit reached';
+  end if;
+  return new;
+end $$;
+drop trigger if exists limit_cvs on public.cvs;
+create trigger limit_cvs before insert on public.cvs for each row execute function public.limit_cvs();
+
+-- Emails sent, to stop abuse. No policies: nobody can read or change this table directly.
+create table if not exists public.email_sends (
+  id      bigint generated always as identity primary key,
+  user_id uuid not null references auth.users on delete cascade,
+  sent_at timestamptz not null default now()
+);
+create index if not exists email_sends_recent on public.email_sends (sent_at, user_id);
+create index if not exists email_sends_user on public.email_sends (user_id);
+alter table public.email_sends enable row level security;
+revoke all on public.email_sends from anon, authenticated;
+
+-- Returns true and records the send when the signed-in, confirmed user is within limits:
+-- 5 an hour and 15 a day each, 400 a day for the whole site (Gmail allows about 500).
+create or replace function public.claim_email_send() returns boolean
+language plpgsql security definer set search_path = '' as $$
+declare me uuid := auth.uid();
+begin
+  if me is null or not exists (select 1 from auth.users where id = me and email_confirmed_at is not null) then
+    return false;
+  end if;
+  perform pg_advisory_xact_lock(hashtext('cvcraft-email'));
+  if (select count(*) from public.email_sends where user_id = me and sent_at > now() - interval '1 hour') >= 5
+     or (select count(*) from public.email_sends where user_id = me and sent_at > now() - interval '1 day') >= 15
+     or (select count(*) from public.email_sends where sent_at > now() - interval '1 day') >= 400 then
+    return false;
+  end if;
+  insert into public.email_sends (user_id) values (me);
+  return true;
+end $$;
+revoke all on function public.claim_email_send() from public, anon;
+grant execute on function public.claim_email_send() to authenticated;

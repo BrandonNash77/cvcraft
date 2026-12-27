@@ -38,16 +38,24 @@ export function parseBackup(text: string): CVDocument[] {
   try { json = JSON.parse(text); } catch { throw new Error(tr('That file is not valid JSON.', 'Ce fichier n’est pas un JSON valide.')); }
   const result = backup.safeParse(json);
   if (!result.success) throw new Error(tr('That file is not a CVCraft backup.', 'Ce fichier n’est pas une sauvegarde CVCraft.'));
-  return result.data.cvs.map((cv) => {
-    // Repair anything that would hide or duplicate content: ids, custom section keys and section order.
-    const withId = <T extends { id: string }>(list: T[]) => list.map((x) => ({ ...x, id: x.id || uid() }));
-    const d = { ...emptyData(), ...cv.data };
-    const custom = d.custom.map((c) => ({ ...c, id: c.id.startsWith('custom-') ? c.id : `custom-${uid()}`, items: withId(c.items) }));
-    const known = [...DEFAULT_ORDER, ...custom.map((c) => c.id)];
-    const order = [...new Set([...cv.design.order.filter((k) => known.includes(k)), ...known])];
-    return {
-      name: cv.name.trim() || tr('Imported CV', 'CV importé'), id: uid(), updatedAt: Date.now(), design: { ...cv.design, order },
-      data: { ...d, custom, experience: withId(d.experience), education: withId(d.education), technical: withId(d.technical), soft: withId(d.soft), projects: withId(d.projects), certifications: withId(d.certifications), languages: withId(d.languages) },
-    };
-  });
+  return result.data.cvs.map((cv) => ({ ...tidy(cv), id: uid(), updatedAt: Date.now() }));
+}
+
+/** Repairs anything that would hide or duplicate content: ids, custom section keys and section order. */
+function tidy(cv: z.infer<typeof backup>['cvs'][number]) {
+  const withId = <T extends { id: string }>(list: T[]) => list.map((x) => ({ ...x, id: x.id || uid() }));
+  const d = { ...emptyData(), ...cv.data };
+  const custom = d.custom.map((c) => ({ ...c, id: c.id.startsWith('custom-') ? c.id : `custom-${uid()}`, items: withId(c.items) }));
+  const known = [...DEFAULT_ORDER, ...custom.map((c) => c.id)];
+  const order = [...new Set([...cv.design.order.filter((k) => known.includes(k)), ...known])];
+  return {
+    name: cv.name.trim() || tr('Imported CV', 'CV importé'), design: { ...cv.design, order },
+    data: { ...d, custom, experience: withId(d.experience), education: withId(d.education), technical: withId(d.technical), soft: withId(d.soft), projects: withId(d.projects), certifications: withId(d.certifications), languages: withId(d.languages) },
+  };
+}
+
+/** A CV stored in the account, checked like an imported file. Keeps its id and date. */
+export function repairCV(row: { id: string; name: string; data: unknown; design: unknown; updated_ms: number }): CVDocument | null {
+  const result = backup.shape.cvs.element.safeParse(row);
+  return result.success ? { ...tidy(result.data), id: row.id, updatedAt: Number(row.updated_ms) } : null;
 }
