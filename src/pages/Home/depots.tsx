@@ -8,7 +8,7 @@ const go = (to: string, text: string) => <Link className="depot-action" to={to}>
 
 const steps = (): DepotItem[] => [
   { id: 'details', name: tr('step 1, add your details', 'étape 1, saisir vos informations'), label: tr(['ADD', 'DETAILS'], ['VOS', 'INFOS']), color: IVORY, ink: NAVY, size: 'std', pos: [400, 592, 34], rot: [0.22, -0.46, 0.22],
-    eyebrow: tr('01 / DETAILS', '01 / INFOS'), title: tr(<>Add your <em>details.</em></>, <>Vos <em>informations.</em></>), body: tr('Fill in each section at your own pace. Everything saves in this browser.', 'Remplissez chaque rubrique à votre rythme. Tout reste dans ce navigateur.') },
+    eyebrow: tr('01 / DETAILS', '01 / INFOS'), title: tr(<>Add your <em>details.</em></>, <>Vos <em>informations.</em></>), body: tr('Fill in each section at your own pace. Everything saves as you type.', 'Remplissez chaque rubrique à votre rythme. Tout est enregistré au fur et à mesure.') },
   { id: 'template', name: tr('step 2, pick a template', 'étape 2, choisir un modèle'), label: tr(['PICK A', 'TEMPLATE'], ['CHOISIR', 'UN MODÈLE']), color: NAVY, ink: WHITE, size: 'hero', pos: [738, 620, 0], rot: [0.14, 0.06, 0],
     eyebrow: tr('02 / TEMPLATE', '02 / MODÈLE'), title: tr(<>Pick a <em>template.</em></>, <>Choisir un <em>modèle.</em></>), body: tr('Switch between 16 layouts without retyping anything.', 'Changez parmi 16 modèles sans rien ressaisir.'), action: go('/templates', tr('See templates', 'Voir les modèles')) },
   { id: 'download', name: tr('step 3, download the PDF', 'étape 3, télécharger le PDF'), label: tr(['GET THE', 'PDF'], ['LE', 'PDF']), color: MUSTARD, ink: WHITE, size: 'std', pos: [1082, 594, 28], rot: [0.22, -0.34, -0.3],

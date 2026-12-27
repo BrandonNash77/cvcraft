@@ -47,6 +47,14 @@ export default function Depot({ id, word, heading, eyebrow, items, drops = [] }:
             el.style.setProperty('--c', `${Math.min(rect.height / 200, rect.width / 480)}px`);
             setTight(rect.height < 112);
           },
+          // Bring the opening container into view, unless it is already comfortably on screen.
+          (top: number, bottom: number) => {
+            const start = stage.current!.getBoundingClientRect().top;
+            const header = 62, view = window.visualViewport?.height ?? window.innerHeight;
+            const off = start + (top + bottom) / 2 - (header + view) / 2;
+            if (start + top >= header && start + bottom <= view && Math.abs(off) < view * 0.2) return;
+            window.scrollBy({ top: off, behavior: reduce ? 'auto' : 'smooth' });
+          },
         );
         stage.current!.classList.add('ready');
       }).catch((e) => { console.error(e); if (!dead) setFailed(true); });

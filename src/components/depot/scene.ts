@@ -26,7 +26,7 @@ type Box = {
   L: number; H: number; D: number; home: THREE.Vector3; homeQ: THREE.Quaternion;
 };
 
-export function createDepot(els: Els, crates: Crate[], drops: Drop[], reduce: boolean, onCard: (id: string | null, rect?: Rect) => void) {
+export function createDepot(els: Els, crates: Crate[], drops: Drop[], reduce: boolean, onCard: (id: string | null, rect?: Rect) => void, onFocus: (top: number, bottom: number) => void) {
   const renderer = new THREE.WebGLRenderer({ canvas: els.canvas, antialias: true, alpha: true });
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -340,7 +340,16 @@ export function createDepot(els: Els, crates: Crate[], drops: Drop[], reduce: bo
     });
   }));
 
+  /** Tells the page where the container is going to hang (px within the stage), so it can scroll there. */
+  const focus = (b: Box) => {
+    const t = hang(b);
+    const y = (dy: number) => ((1 - t.pos.clone().setY(t.pos.y + dy).project(camera).y) / 2) * H;
+    const half = (b.H * t.s) / 2;
+    onFocus(y(half), y(-half));
+  };
+
   const pickUp = async (b: Box) => {
+    focus(b);
     const home = attach(b), x = trolleyX, len = cableLen;
     await tween(0.22 + Math.abs(home.x - x) / 2600, inOutCubic, (v) => { trolleyX = x + (home.x - x) * v; placeCrane(); });
     await tween(0.36, outQuad, (v) => { cableLen = len + (reach(home.y) - len) * v; placeCrane(); });
