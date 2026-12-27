@@ -10,7 +10,7 @@ export function coverFor(id: string) {
   const key = `${getLang()}:${id}`;
   let job = covers.get(key);
   if (!job) {
-    job = renderPdf(sampleCV(id)).then((b) => drawPage(b, 1, 480)).then((r) => r.canvas.toDataURL('image/jpeg', 0.9));
+    job = renderPdf(sampleCV(id)).then((b) => drawPage(b, 1, 480, 2)).then((r) => r.canvas.toDataURL('image/jpeg', 0.9));
     job.catch(() => covers.delete(key));
     covers.set(key, job);
   }

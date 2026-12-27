@@ -23,10 +23,12 @@ export default function Thumbnail({ cv, templateId }: { cv?: CVDocument; templat
       if (!entry.isIntersecting) return;
       observer.disconnect();
       const doc = cv ?? sampleCV(templateId!);
-      const key = `${doc.id}:${doc.updatedAt}:${doc.design.lang ?? getLang()}`;
+      // Draw at the size it is shown, so the browser never has to stretch it.
+      const width = Math.max(280, Math.ceil(ref.current!.parentElement!.clientWidth));
+      const key = `${doc.id}:${doc.updatedAt}:${doc.design.lang ?? getLang()}:${width}`;
       let job = cache.get(key);
       if (!job) {
-        job = renderPdf(doc).then((b) => drawPage(b, 1, 280)).then((r) => r.canvas);
+        job = renderPdf(doc).then((b) => drawPage(b, 1, width)).then((r) => r.canvas);
         cache.set(key, job);
       }
       job.then((source) => {

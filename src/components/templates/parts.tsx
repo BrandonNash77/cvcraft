@@ -16,6 +16,16 @@ export interface Look {
 
 const LEVEL: Record<string, number> = { Beginner: 1, Intermediate: 2, Advanced: 3, Expert: 4 };
 
+/** Darkens a colour until small text in it reads clearly on white (contrast 6.5:1). Dark colours are left alone. */
+export function readable(hex: string) {
+  let rgb = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  if (rgb.some(Number.isNaN)) return hex;
+  const light = () => rgb.map((v) => v / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+    .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+  while (1.05 / (light() + 0.05) < 6.5) rgb = rgb.map((v) => Math.floor(v * 0.93));
+  return `#${rgb.map((v) => v.toString(16).padStart(2, '0')).join('')}`;
+}
+
 /** Visible section keys that actually have content, in the user's order. */
 export const visible = ({ data, design }: TemplateProps) => {
   const known = [...design.order, ...data.custom.map((c) => c.id).filter((id) => !design.order.includes(id))];
@@ -36,7 +46,7 @@ export function Contacts({ data, row, style, center }: { data: CVData; row?: boo
   return (
     <View style={{ flexDirection: row ? 'row' : 'column', flexWrap: row ? 'wrap' : 'nowrap', justifyContent: center ? 'center' : 'flex-start', columnGap: 10, rowGap: 2 }}>
       {[...new Set(contacts(data))].map((c) => /^https?:\/\//.test(c)
-        ? <Link key={c} src={c} style={{ color: '#1f2633', textDecoration: 'none', ...style }}>{clean(c)}</Link>
+        ? <Link key={c} src={c} style={{ color: '#111827', textDecoration: 'none', ...style }}>{clean(c)}</Link>
         : <Text key={c} style={style}>{c}</Text>)}
     </View>
   );
@@ -56,7 +66,7 @@ export const Name = ({ data, size = 2.4, style }: { data: CVData; size?: number;
 };
 
 export const Sheet = ({ design, children, style }: { design: Design; children: ReactNode; style?: Style }) => (
-  <Page size={design.paper} style={{ fontFamily: design.font, fontSize: design.fontSize, lineHeight: design.lineHeight, color: '#1f2633', paddingVertical: design.margin, paddingHorizontal: design.margin, ...style }}>
+  <Page size={design.paper} style={{ fontFamily: design.font, fontSize: design.fontSize, lineHeight: design.lineHeight, color: '#111827', paddingVertical: design.margin, paddingHorizontal: design.margin, ...style }}>
     {children}
   </Page>
 );
@@ -93,7 +103,7 @@ function EntryView({ item, look, design }: { item: Item; look: Look; design: Des
   const kind = look.entry ?? 'stack';
   const muted = look.muted ?? design.secondary;
   const accent = look.accent ?? design.primary;
-  const date = item.date ? <Text style={{ color: muted, fontSize: design.fontSize * 0.9 }}>{item.date}</Text> : null;
+  const date = item.date ? <Text style={{ color: muted, fontSize: design.fontSize * 0.95 }}>{item.date}</Text> : null;
   const body = (
     <View style={{ flex: kind === 'datesLeft' ? 1 : undefined }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', columnGap: 8 }}>

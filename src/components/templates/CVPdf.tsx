@@ -2,7 +2,7 @@ import { Document } from '@react-pdf/renderer';
 import type { ComponentType } from 'react';
 import type { CVDocument } from '../../types/cv';
 import './fonts';
-import type { TemplateProps } from './parts';
+import { readable, type TemplateProps } from './parts';
 import Corporate from './Corporate';
 import Executive from './Executive';
 import Business from './Business';
@@ -28,7 +28,7 @@ export function CVPdf({ cv }: { cv: CVDocument }) {
   const Template = COMPONENTS[cv.design.templateId] ?? Corporate;
   return (
     <Document title={cv.name} author={cv.data.personal.fullName}>
-      <Template data={cv.data} design={cv.design} />
+      <Template data={cv.data} design={{ ...cv.design, secondary: readable(cv.design.secondary) }} />
     </Document>
   );
 }
