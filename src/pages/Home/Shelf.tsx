@@ -199,7 +199,7 @@ export default function Shelf() {
           <Slide text={t.name} className="caption-title" />
           <Slide text={t.ats ? tr('ATS-friendly', 'Compatible ATS') : tr('Designed layout', 'Mise en page design')} className="lbl accent" />
           <span className="rule" />
-          <Slide text={`${categoryLabel(t.category)} — ${t.photo ? tr('Photo supported', 'Avec photo') : tr('No photo', 'Sans photo')}`} className="caption-meta" />
+          <Slide text={`${categoryLabel(t.category)} — ${tr('Photo optional', 'Photo facultative')}`} className="caption-meta" />
         </div>
         <button className="arrow" aria-label={tr('Next template', 'Modèle suivant')} onClick={() => move(1)}><ArrowRight size={22} strokeWidth={1.4} /></button>
       </div>

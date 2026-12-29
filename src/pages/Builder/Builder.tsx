@@ -1,4 +1,4 @@
-import { Download, Eye, EyeOff, Palette, ShieldCheck, User } from 'lucide-react';
+import { Download, Eye, EyeOff, Palette, Plus, ShieldCheck, User } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import CheckPanel from '../../components/editor/CheckPanel';
 import DesignPanel from '../../components/editor/DesignPanel';
@@ -68,11 +68,14 @@ export default function Builder() {
             );
           })}
         </SortableList>
-        <select className="add-section" aria-label={tr('Add a section', 'Ajouter une rubrique')} value="" onChange={(e) => go(addSection(cv, e.target.value))}>
-          <option value="" disabled>{tr('+ Add section', '+ Ajouter une rubrique')}</option>
-          {CUSTOM_PRESETS.filter(([en, fr]) => !cv.data.custom.some((c) => c.title === en || c.title === fr)).map(([en, fr]) => <option key={en} value={tr(en, fr, cv.design.lang ?? getLang())}>{tr(en, fr)}</option>)}
-          <option value={tr('Custom Section', 'Rubrique personnalisée', cv.design.lang ?? getLang())}>{tr('Custom Section', 'Rubrique personnalisée')}</option>
-        </select>
+        <div className="add-section" role="group" aria-label={tr('Add a section', 'Ajouter une rubrique')}>
+          <p>{tr('Add a section', 'Ajouter une rubrique')}</p>
+          <div className="chips">
+            {[...CUSTOM_PRESETS.filter(([en, fr]) => !cv.data.custom.some((c) => c.title === en || c.title === fr)), ['Custom Section', 'Rubrique personnalisée'] as [string, string]].map(([en, fr]) => (
+              <button key={en} type="button" className="chip" onClick={() => go(addSection(cv, tr(en, fr, cv.design.lang ?? getLang())))}><Plus size={14} />{tr(en, fr)}</button>
+            ))}
+          </div>
+        </div>
         <hr />
         {item('design', tr('Design', 'Mise en forme'), Palette)}
         {item('check', tr('Check my CV', 'Vérifier mon CV'), ShieldCheck)}

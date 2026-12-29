@@ -1,16 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
 import { getLang, tr } from '../../i18n';
 import { renderPdf } from '../../services/pdf';
-import type { CVDocument } from '../../types/cv';
+import type { CVData, CVDocument } from '../../types/cv';
 import { defaultDesign, sampleData } from '../../utils/cv';
 import { getTemplate } from '../templates/meta';
 import { drawPage } from './draw';
+import { PHOTO_PLACEHOLDER } from './placeholder';
 
 const cache = new Map<string, Promise<HTMLCanvasElement>>();
+const withPhoto = (d: CVData): CVData => ({ ...d, personal: { ...d.personal, photo: PHOTO_PLACEHOLDER } });
 export const sampleCV = (id: string): CVDocument => {
   const t = getTemplate(id);
   const lang = getLang();
-  return { id: `sample-${id}`, name: tr(`${t.name} sample`, `Exemple ${t.name}`), updatedAt: 0, data: sampleData(lang), design: { ...defaultDesign(id, t.primary, t.secondary, t.font), margin: 36, lang } };
+  return { id: `sample-${id}`, name: tr(`${t.name} sample`, `Exemple ${t.name}`), updatedAt: 0, data: withPhoto(sampleData(lang)), design: { ...defaultDesign(id, t.primary, t.secondary, t.font), margin: 36, lang } };
 };
 
 /** First page of a CV, rendered when it scrolls into view. */

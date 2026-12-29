@@ -3,7 +3,7 @@ import { useStore } from '../../store/useStore';
 import { toast } from '../../store/useToast';
 import type { CVDocument, Design, FontName } from '../../types/cv';
 import { tr } from '../../i18n';
-import { TEMPLATES, categoryLabel, getTemplate } from '../templates/meta';
+import { TEMPLATES, categoryLabel } from '../templates/meta';
 
 const PRESETS: [string, string, string, string][] = [['Navy', 'Marine', '#1e3a5f', '#64748b'], ['Forest', 'Forêt', '#14532d', '#57675e'], ['Burgundy', 'Bordeaux', '#7f1d1d', '#6b5b5b'], ['Indigo', 'Indigo', '#4338ca', '#6b7280'], ['Teal', 'Sarcelle', '#0f766e', '#475569'], ['Charcoal', 'Anthracite', '#111827', '#6b7280']];
 const SLIDERS: [keyof Design, string, string, number, number, number][] = [
@@ -41,8 +41,8 @@ export default function DesignPanel({ cv }: { cv: CVDocument }) {
           <input type="range" min={min} max={max} step={step} value={Number(d[key])} onChange={(e) => updateDesign({ [key]: Number(e.target.value) })} />
         </label>
       ))}
-      <label className="check"><input type="checkbox" checked={d.showPhoto} disabled={!getTemplate(d.templateId).photo} onChange={(e) => updateDesign({ showPhoto: e.target.checked })} />
-        {getTemplate(d.templateId).photo ? tr('Show profile photo', 'Afficher la photo') : tr('This template has no photo', 'Ce modèle n’a pas de photo')}</label>
+      <label className="check"><input type="checkbox" checked={d.showPhoto} onChange={(e) => updateDesign({ showPhoto: e.target.checked })} />
+        {tr('Show profile photo', 'Afficher la photo')}</label>
       <button className="btn" onClick={() => { resetDesign(); toast(tr('Design reset', 'Mise en forme réinitialisée')); }}><RotateCcw size={16} />{tr('Reset design', 'Réinitialiser')}</button>
       <p className="muted">{tr('Show, hide and reorder sections in the section list.', 'Affichez, masquez et réorganisez les rubriques dans la liste des rubriques.')}</p>
     </div>

@@ -6,17 +6,20 @@ export default function Student(p: TemplateProps) {
   const { main, side } = split(p, ['technical', 'soft', 'languages']);
   const look: Look = { skills: 'chips', heading: (t) => <Text style={{ fontWeight: 700, color: design.primary, fontSize: design.fontSize * 1.2, marginBottom: 6 }}>{t}</Text> };
   return (
-    <Sheet design={design}>
+    <Sheet data={data} design={design}>
       <View style={{ borderWidth: 1.5, borderColor: design.primary, borderRadius: 14, padding: 14, alignItems: 'center', marginBottom: 16 }}>
         <Photo {...p} size={64} style={{ marginBottom: 6 }} />
         <Name data={data} size={2.2} />
         <Text style={{ color: design.primary, marginBottom: 4 }}>{data.personal.title}</Text>
-        <Contacts data={data} row center />
+        <Contacts data={data} lang={design.lang} row center />
       </View>
       <Sections {...p} keys={main} look={look} />
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 18 }}>
-        {side.map((k) => <View key={k} style={{ width: '46%' }}><Section {...p} sectionKey={k} look={look} /></View>)}
-      </View>
+      {/* The columns move to the next page as one block. Very long lists are stacked, so they can break. */}
+      {data.technical.length + data.soft.length + data.languages.length <= 30 ? (
+        <View wrap={false} style={{ flexDirection: 'row', columnGap: 18 }}>
+          {[0, 1].map((col) => <View key={col} style={{ flex: 1 }}>{side.filter((_, i) => i % 2 === col).map((k) => <Section key={k} {...p} sectionKey={k} look={look} />)}</View>)}
+        </View>
+      ) : <Sections {...p} keys={side} look={look} />}
     </Sheet>
   );
 }

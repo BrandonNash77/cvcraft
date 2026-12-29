@@ -4,9 +4,14 @@ import type { CVDocument } from '../types/cv';
 import { DEFAULT_ORDER, defaultDesign, emptyData, uid } from '../utils/cv';
 
 const s = z.string().max(20000).default('');
+const o = z.string().max(500).optional();
 const item = <T extends z.ZodRawShape>(shape: T) => z.array(z.object({ id: s, ...shape })).max(200).default([]);
 const data = z.object({
-  personal: z.object({ fullName: s, title: s, email: s, phone: s, country: s, city: s, address: s, linkedin: s, github: s, website: s, photo: z.string().max(1_500_000).regex(/^$|^data:image\/(jpeg|png);base64,/).default('') }),
+  personal: z.object({ fullName: s, title: s, email: s, phone: s, country: s, city: s, address: s, linkedin: s, github: s, website: s, photo: z.string().max(1_500_000).regex(/^$|^data:image\/(jpeg|png);base64,/).default(''),
+    birthDate: o, birthPlace: o, licence: o, gender: o, nationality: o, marital: o,
+    extra: z.array(z.object({ id: s, label: s, value: s })).max(20).optional() }),
+  signature: z.string().max(600_000).regex(/^$|^data:image\/png;base64,/).optional(),
+  footer: z.string().max(300).optional(),
   summary: z.object({ profile: s, objective: s, introduction: s }),
   experience: item({ jobTitle: s, company: s, location: s, employmentType: s, start: s, end: s, current: z.boolean().default(false), description: s, achievements: s }),
   education: item({ institution: s, degree: s, field: s, location: s, start: s, end: s, grade: s, description: s }),

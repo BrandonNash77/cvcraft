@@ -61,8 +61,17 @@ export const customFields = (): Field[] => [
 /** [English, French] */
 export const CUSTOM_PRESETS: [string, string][] = [
   ['Awards and Achievements', 'Distinctions et réalisations'], ['Publications', 'Publications'], ['Volunteer Experience', 'Bénévolat'],
-  ['Professional Memberships', 'Associations professionnelles'], ['Interests', 'Centres d’intérêt'], ['References', 'Références'],
+  ['Professional Memberships', 'Associations professionnelles'], ['Hobbies and Interests', 'Loisirs et centres d’intérêt'], ['References', 'Références'],
+  ['Courses', 'Cours et formations courtes'], ['Internships', 'Stages'], ['Extracurricular Activities', 'Activités extrascolaires'], ['Qualities', 'Qualités'],
 ];
 export const SOFT_PRESETS: [string, string][] = [
   ['Communication', 'Communication'], ['Teamwork', 'Travail d’équipe'], ['Leadership', 'Leadership'], ['Problem-solving', 'Résolution de problèmes'], ['Time management', 'Gestion du temps'],
+];
+
+export type DetailKey = 'birthDate' | 'birthPlace' | 'licence' | 'gender' | 'nationality' | 'marital';
+/** Personal details that stay off the form until someone asks for them. */
+export const detailFields = (): { name: DetailKey; label: string; type?: string }[] => [
+  { name: 'birthDate', label: tr('Date of birth', 'Date de naissance'), type: 'date' }, { name: 'birthPlace', label: tr('Place of birth', 'Lieu de naissance') },
+  { name: 'licence', label: tr('Driving licence', 'Permis de conduire') }, { name: 'gender', label: tr('Gender', 'Sexe') },
+  { name: 'nationality', label: tr('Nationality', 'Nationalité') }, { name: 'marital', label: tr('Marital status', 'Situation familiale') },
 ];

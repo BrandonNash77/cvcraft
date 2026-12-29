@@ -38,14 +38,30 @@ export const visible = ({ data, design }: TemplateProps) => {
   });
 };
 
-export const contacts = ({ personal: p }: CVData) =>
-  [p.email, p.phone, [p.address, p.city, p.country].filter(Boolean).join(', '), p.linkedin, p.github, p.website].filter(Boolean);
+export const contacts = ({ personal: p }: CVData, lang?: Lang) => {
+  const colon = tr(': ', '\u00a0: ', lang);
+  const labelled = (en: string, fr: string, value?: string) => (value?.trim() ? `${tr(en, fr, lang)}${colon}${value.trim()}` : '');
+  return [
+    p.email, p.phone, [p.address, p.city, p.country].filter(Boolean).join(', '), p.linkedin, p.github, p.website,
+    labelled('Born', 'Date de naissance', p.birthDate && formatBirth(p.birthDate, lang)), labelled('Place of birth', 'Lieu de naissance', p.birthPlace),
+    labelled('Nationality', 'Nationalité', p.nationality), labelled('Gender', 'Sexe', p.gender),
+    labelled('Marital status', 'Situation familiale', p.marital), labelled('Driving licence', 'Permis de conduire', p.licence),
+    ...(p.extra ?? []).map((x) => [x.label.trim(), x.value.trim()].filter(Boolean).join(colon)),
+  ].filter((v): v is string => !!v);
+};
+
+/** 2001-05-09 becomes 9 May 2001; anything typed another way is kept as written. */
+const formatBirth = (value: string, lang?: Lang) => {
+  const [, m, d] = value.split('-').map(Number);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || m < 1 || m > 12) return value;
+  return `${d} ${formatDate(value.slice(0, 7), lang)}`;
+};
 
 const clean = (v: string) => v.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
-export function Contacts({ data, row, style, center }: { data: CVData; row?: boolean; center?: boolean; style?: Style }) {
+export function Contacts({ data, row, style, center, lang }: { data: CVData; lang?: Lang; row?: boolean; center?: boolean; style?: Style }) {
   return (
     <View style={{ flexDirection: row ? 'row' : 'column', flexWrap: row ? 'wrap' : 'nowrap', justifyContent: center ? 'center' : 'flex-start', columnGap: 10, rowGap: 2 }}>
-      {[...new Set(contacts(data))].map((c) => /^https?:\/\//.test(c)
+      {[...new Set(contacts(data, lang))].map((c) => /^https?:\/\//.test(c)
         ? <Link key={c} src={c} style={{ color: '#111827', textDecoration: 'none', ...style }}>{clean(c)}</Link>
         : <Text key={c} style={style}>{c}</Text>)}
     </View>
@@ -65,9 +81,18 @@ export const Name = ({ data, size = 2.4, style }: { data: CVData; size?: number;
   return <Text style={{ fontSize: 10 * fit, fontWeight: 700, lineHeight: 1.15, marginBottom: fit * 1.5, ...style }}>{name}</Text>;
 };
 
-export const Sheet = ({ design, children, style }: { design: Design; children: ReactNode; style?: Style }) => (
-  <Page size={design.paper} style={{ fontFamily: design.font, fontSize: design.fontSize, lineHeight: design.lineHeight, color: '#111827', paddingVertical: design.margin, paddingHorizontal: design.margin, ...style }}>
+export const Sheet = ({ data, design, children, style }: { data: CVData; design: Design; children: ReactNode; style?: Style }) => (
+  <Page size={design.paper} style={{ fontFamily: design.font, fontSize: design.fontSize, lineHeight: design.lineHeight, color: '#111827', paddingVertical: design.margin, paddingHorizontal: design.margin, ...style, ...(data.footer?.trim() ? { paddingBottom: design.margin + 14 } : null) }}>
     {children}
+    {data.signature ? (
+      <View wrap={false} style={{ alignSelf: 'flex-end', alignItems: 'center', marginTop: 14, marginRight: style?.paddingHorizontal === 0 ? design.margin : 0 }}>
+        <Image src={data.signature} style={{ width: 130, height: 46, objectFit: 'contain' }} />
+        <Text style={{ borderTopWidth: 0.6, borderTopColor: '#6b7280', width: 150, textAlign: 'center', paddingTop: 2 }}>{data.personal.fullName}</Text>
+      </View>
+    ) : null}
+    {data.footer?.trim() ? (
+      <Text fixed style={{ position: 'absolute', left: style?.paddingHorizontal === 0 ? 212 : 24, right: 24, bottom: 14, textAlign: 'center', fontSize: design.fontSize * 0.85, color: '#374151' }}>{data.footer.trim()}</Text>
+    ) : null}
   </Page>
 );
 

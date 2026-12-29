@@ -7,10 +7,10 @@ export default function Business(p: TemplateProps) {
   const look: Look = { heading: (t) => <Text style={{ fontWeight: 700, color: design.primary, fontSize: design.fontSize * 1.15, marginBottom: 5 }}>{t}</Text> };
   const m = design.margin;
   return (
-    <Sheet design={design}>
+    <Sheet data={data} design={design}>
       <View style={{ backgroundColor: design.primary, color: '#ffffff', marginTop: -m, marginHorizontal: -m, paddingHorizontal: m, paddingVertical: 24, marginBottom: 18, flexDirection: 'row', alignItems: 'center', columnGap: 16 }}>
         <Photo {...p} size={72} />
-        <View style={{ flex: 1 }}><Name data={data} /><Text style={{ marginBottom: 5 }}>{data.personal.title}</Text><Contacts data={data} row style={{ color: '#ffffff' }} /></View>
+        <View style={{ flex: 1 }}><Name data={data} /><Text style={{ marginBottom: 5 }}>{data.personal.title}</Text><Contacts data={data} lang={design.lang} row style={{ color: '#ffffff' }} /></View>
       </View>
       <View style={{ flexDirection: 'row', columnGap: 22 }}>
         <View style={{ flex: 1 }}><Sections {...p} keys={main} look={look} /></View>

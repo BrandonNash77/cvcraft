@@ -7,6 +7,7 @@ import type { CVDocument, ListKey } from '../../types/cv';
 import { uid } from '../../utils/cv';
 import RecordForm from '../forms/RecordForm';
 import ItemList from './ItemList';
+import PersonalExtras from './PersonalExtras';
 import { LIST_KEYS, SOFT_PRESETS, customFields, listConfig, personalFields, summaryFields } from './sections';
 
 /** Checks type and size, then crops and shrinks the photo before it is stored. */
@@ -44,6 +45,7 @@ export default function SectionEditor({ cv, section, onRemoved }: { cv: CVDocume
           {data.personal.photo && <button className="btn" onClick={() => update((d) => ({ personal: { ...d.personal, photo: '' } }))}>{tr('Remove photo', 'Retirer la photo')}</button>}
         </div>
         <RecordForm key={cv.id} fields={personalFields()} value={data.personal} onChange={(v) => update((d) => ({ personal: { ...d.personal, ...v } }))} />
+        <PersonalExtras key={`x-${cv.id}`} cv={cv} />
       </>
     );
   }

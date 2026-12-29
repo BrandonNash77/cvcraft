@@ -44,7 +44,7 @@ export default function TemplateSheet({ id, from, image, onClose, onUse }: { id:
   const lines = [
     <span className="lbl accent">{tr(`${categoryLabel(t.category)} template`, `Modèle · ${categoryLabel(t.category)}`)}</span>,
     <h2>{t.name}</h2>,
-    <span className="muted">{t.ats ? tr('ATS-friendly', 'Compatible ATS') : tr('Designed layout', 'Mise en page design')} / {t.photo ? tr('Photo supported', 'Avec photo') : tr('No photo', 'Sans photo')} / {t.font}</span>,
+    <span className="muted">{t.ats ? tr('ATS-friendly', 'Compatible ATS') : tr('Designed layout', 'Mise en page design')} / {tr('Photo optional', 'Photo facultative')} / {t.font}</span>,
     <p>{t.blurb} {tr('Your details stay the same when you switch templates.', 'Vos informations restent les mêmes quand vous changez de modèle.')}</p>,
     <button className="btn primary big" onClick={onUse}>{tr('Use this template', 'Utiliser ce modèle')}</button>,
   ];

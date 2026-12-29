@@ -417,7 +417,7 @@ export default function Folio() {
             <span className="fr-kicker">{categoryLabel(book.category)} · {tr('Template', 'Modèle')}</span>
             <h3>{book.name}</h3>
             <span className="fr-by">{tr('Set in', 'Police')} {book.font}</span>
-            <div className="fr-meta"><span><b>{book.ats ? tr('Yes', 'Oui') : tr('No', 'Non')}</b>{tr('ATS-friendly', 'Compatible ATS')}</span><span><b>{book.photo ? tr('Yes', 'Oui') : tr('No', 'Non')}</b>Photo</span><span><b>A4</b>{tr('or Letter', 'ou Lettre')}</span></div>
+            <div className="fr-meta"><span><b>{book.ats ? tr('Yes', 'Oui') : tr('No', 'Non')}</b>{tr('ATS-friendly', 'Compatible ATS')}</span><span><b>{tr('Optional', 'Au choix')}</b>Photo</span><span><b>A4</b>{tr('or Letter', 'ou Lettre')}</span></div>
             <p className="fr-note">{book.blurb} {tr('Your details stay the same when you switch templates.', 'Vos informations restent les mêmes quand vous changez de modèle.')}</p>
             <div className="fr-actions">
               <button className="fr-cta" onClick={() => { const s = useStore.getState(); if (s.cvs.some((c) => c.id === s.currentId)) s.applyTemplate(book.id); else s.createCV(book.id); navigate('/builder'); }}>{tr('Use this template', 'Utiliser ce modèle')}</button>

@@ -2,6 +2,9 @@ export interface Personal {
   fullName: string; title: string; email: string; phone: string; country: string;
   city: string; address: string; linkedin: string; github: string; website: string;
   photo: string; // resized JPEG data URL
+  // Optional details, only present once someone adds them.
+  birthDate?: string; birthPlace?: string; licence?: string; gender?: string; nationality?: string; marital?: string;
+  extra?: { id: string; label: string; value: string }[];
 }
 export interface Summary { profile: string; objective: string; introduction: string }
 export interface Experience {
@@ -24,6 +27,8 @@ export interface CVData {
   personal: Personal; summary: Summary; experience: Experience[]; education: Education[];
   technical: Skill[]; soft: SoftSkill[]; projects: Project[]; certifications: Certification[];
   languages: Language[]; custom: CustomSection[];
+  signature?: string; // PNG data URL
+  footer?: string;
 }
 
 export type FontName = 'Inter' | 'Lora' | 'Merriweather' | 'Source Sans';

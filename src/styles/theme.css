@@ -11,7 +11,7 @@ h1,h2,h3{font-weight:600;letter-spacing:-.02em}h1,.wrap.block>h2,.cta h2{color:v
 .nav{background:var(--bg);border-bottom-color:var(--line)}
 .brand{color:var(--accent);font-size:.8rem;letter-spacing:.14em;text-transform:uppercase}.mark{background:var(--accent);border-radius:2px;color:var(--bg)}
 .nav-links a,.nav-links button{font-size:10.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);border-radius:2px}
-.btn,.icon-btn,.card,.chip,.side-link,.item,.modal,.toast,.field input,.field select,.field textarea,.search,.add-section,.cv-name,.suggest,.cta,.spot{border-radius:3px!important}
+.btn,.icon-btn,.card,.chip,.side-link,.item,.modal,.toast,.field input,.field select,.field textarea,.search,.cv-name,.suggest,.cta,.spot{border-radius:3px!important}
 .btn{background:transparent;border-color:var(--ink);text-transform:uppercase;letter-spacing:.1em;font-size:.74rem;font-weight:600}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
 :root[data-theme=dark] .btn.primary{color:#11132a}
@@ -88,3 +88,7 @@ html[lang=fr] .kicker span{display:inline-block;line-height:1.7}
 .password{position:relative}.password .icon-btn{position:absolute;right:3px;top:29px;border:0;background:none}.password input{padding-right:46px!important}
 .google span{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--accent);color:var(--bg);font-weight:800;letter-spacing:0}
 .or{display:flex;align-items:center;gap:10px;margin:0;color:var(--muted);font-size:.8rem}.or::before,.or::after{content:"";flex:1;border-top:1px solid var(--line)}
+.chips .chip{display:inline-flex;align-items:center;gap:5px;cursor:pointer}.chips label.chip:focus-within{outline:2px solid var(--accent)}
+.extras{margin:14px 0}.extra-row{display:flex;gap:8px;align-items:flex-end}.extra-row .field{flex:1;min-width:0}.extra-row input{width:100%;min-width:0}
+.signature img{max-width:180px;max-height:70px;background:#fff;border:1px solid var(--line);padding:4px}
+.add-section p{margin:12px 0 6px;font-weight:600;font-size:.85rem}

@@ -27,7 +27,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .icon-btn.ghost{border:0;background:none;color:var(--muted)}
 .link{border:0;background:none;color:var(--accent);padding:4px 2px;cursor:pointer;font-weight:700;font-size:.85rem}
 .field{display:flex;flex-direction:column;gap:5px;font-size:.8rem;font-weight:700;color:var(--muted);min-width:0}
-.field input,.field select,.field textarea,.search,.add-section,.cv-name{width:100%;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);padding:9px 11px;font-size:16px;font-weight:400;min-width:0}
+.field input,.field select,.field textarea,.search,.cv-name{width:100%;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);padding:9px 11px;font-size:16px;font-weight:400;min-width:0}
 .field input[type=color]{height:42px;padding:3px}.field input[type=range]{border:0;padding:0;accent-color:var(--accent)}
 .field [aria-invalid=true]{border-color:var(--bad)}.field input:disabled{opacity:.5}
 .error{color:var(--bad);font-weight:400;font-size:.8rem}
@@ -89,7 +89,7 @@ blockquote{margin:0 0 10px}.faq details{margin-bottom:10px}summary{cursor:pointe
 .side-link:hover{background:var(--accent-soft)}.side-link.on{background:var(--accent-soft);color:var(--accent);font-weight:700}.side-link.off{opacity:.45;text-decoration:line-through}
 .sortable{display:flex;align-items:center;gap:2px}.sortable.dragging{opacity:.7;position:relative;z-index:5}
 .grip{border:0;background:none;color:var(--muted);cursor:grab;padding:8px 2px;touch-action:none}
-.add-section{margin-top:8px;font-size:.85rem!important}
+.add-section{margin-top:8px}.add-section .chip{font-size:.8rem}
 .editor{padding:18px;display:flex;flex-direction:column;gap:14px}.editor>*{flex-shrink:0}
 .item{flex-wrap:wrap;align-items:flex-start;border:1px solid var(--line);border-radius:11px;background:var(--surface);padding:3px 6px}
 .item-title{flex:1;display:flex;justify-content:space-between;align-items:center;gap:8px;min-width:0;border:0;background:none;padding:9px 4px;cursor:pointer;font-weight:700;text-align:left}

@@ -59,7 +59,7 @@ export default function Templates() {
               <h2 className="h3">{t.name}</h2>
               <button className={`icon-btn ${favorites.includes(t.id) ? 'fav' : ''}`} aria-pressed={favorites.includes(t.id)} aria-label={tr(`Favourite ${t.name}`, `Ajouter ${t.name} aux favoris`)} onClick={() => toggleFavorite(t.id)}><Heart size={16} fill={favorites.includes(t.id) ? 'currentColor' : 'none'} /></button>
             </div>
-            <p className="badges"><span>{categoryLabel(t.category)}</span>{t.ats && <span className="good">{tr('ATS-friendly', 'Compatible ATS')}</span>}<span>{t.photo ? tr('Photo supported', 'Avec photo') : tr('No photo', 'Sans photo')}</span></p>
+            <p className="badges"><span>{categoryLabel(t.category)}</span>{t.ats && <span className="good">{tr('ATS-friendly', 'Compatible ATS')}</span>}<span>{tr('Photo optional', 'Photo facultative')}</span></p>
             <p className="muted">{t.blurb}</p>
             <div className="row"><button className="btn primary" onClick={() => use(t.id)}>{tr('Use template', 'Choisir ce modèle')}</button><button className="btn" onClick={() => setPreview(t.id)}>{tr('Preview', 'Aperçu')}</button></div>
           </article>
