@@ -3,8 +3,14 @@ import { syncNow, useSync } from '../services/sync';
 import { supabase } from '../services/supabase';
 import { useStore } from './useStore';
 
-interface User { id: string; email: string; name: string }
+interface User { id: string; email: string; name: string; avatar: string }
 export const useAuth = create<{ user: User | null; ready: boolean }>(() => ({ user: null, ready: !supabase }));
+
+/** Only secure image addresses are shown. */
+const picture = (meta?: Record<string, unknown>) => {
+  const url = String(meta?.avatar_url ?? meta?.picture ?? '');
+  return url.startsWith('https://') ? url : '';
+};
 
 let started = false;
 /** Follows the sign-in state and keeps the CVs synced while signed in. */
@@ -13,7 +19,7 @@ export function startAuth(onRecovery: () => void) {
   started = true;
   supabase.auth.onAuthStateChange((event, session) => {
     const u = session?.user;
-    useAuth.setState({ ready: true, user: u ? { id: u.id, email: u.email ?? '', name: String(u.user_metadata?.full_name ?? '') } : null });
+    useAuth.setState({ ready: true, user: u ? { id: u.id, email: u.email ?? '', name: String(u.user_metadata?.full_name ?? u.user_metadata?.name ?? ''), avatar: picture(u.user_metadata) } : null });
     if (event === 'PASSWORD_RECOVERY') onRecovery();
     if (!u) return;
     const { owner } = useStore.getState();
@@ -43,6 +49,16 @@ export async function signOut(confirmLoss: () => boolean) {
   if (!saved && !confirmLoss()) return false;
   await supabase!.auth.signOut({ scope: 'local' });
   useStore.setState({ cvs: [], removed: {}, currentId: null, favorites: [], owner: null });
+  useSync.setState({ state: 'idle' });
+  return true;
+}
+
+/** Erases the account and everything saved in it, then clears this browser. */
+export async function deleteAccount() {
+  const { error } = await supabase!.rpc('delete_my_account');
+  if (error) return false;
+  useStore.setState({ cvs: [], removed: {}, currentId: null, favorites: [], owner: null });
+  await supabase!.auth.signOut({ scope: 'local' });
   useSync.setState({ state: 'idle' });
   return true;
 }

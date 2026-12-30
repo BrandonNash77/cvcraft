@@ -9,7 +9,7 @@ CV and resume builder: React, TypeScript, Vite, custom CSS, React Bits animation
     npx vite build --mode single     # one self-contained HTML file in dist-single/
 
 ## Accounts, sync and emailed CVs
-Building a CV needs no account. Signed-in users (Google or email) have their CVs synced to Supabase,
+Building a CV needs no account. Signed-in users (Google, Facebook or email) have their CVs synced to Supabase,
 and each downloaded PDF can also be emailed to the address on their account.
 
 1. **Database**: create a Supabase project and run `supabase/schema.sql` in its SQL editor.
@@ -24,6 +24,14 @@ and each downloaded PDF can also be emailed to the address on their account.
    URI `https://YOUR-PROJECT.supabase.co/auth/v1/callback`, publish the consent screen, then paste the
    client ID and secret into Supabase > Authentication > Sign In / Providers > Google.
    The button appears on the site once this is on.
+
+7. **Facebook Login**: at developers.facebook.com create an app with Facebook Login, add the `email`
+   permission, use the same Supabase callback as the valid OAuth redirect URI, give
+   `https://YOUR-SITE/privacy.html` as privacy policy and data deletion URL, switch the app to Live, then
+   paste the App ID and secret into Supabase > Sign In / Providers > Facebook. Change the site address in
+   `privacy.html` links if you host a copy.
+
+No extra front-end variables are needed: provider secrets live only in Supabase.
 
 Limits: 5 emails an hour and 15 a day per user, 400 a day in total (Gmail allows about 500).
 Email sign-up and reset links must be opened in the browser that asked for them.

@@ -27,7 +27,7 @@ const features = (): DepotItem[] => [
   { id: 'writing', name: tr('writing help', 'aide à la rédaction'), label: tr(['WRITING', 'HELP'], ['AIDE À LA', 'RÉDACTION']), color: SKY, ink: WHITE, size: 'std', pos: [792, 474, -40], rot: [0.24, -0.2, -0.4],
     eyebrow: tr('05 / WRITING', '05 / RÉDACTION'), title: tr(<>Writing <em>help.</em></>, <>Aide à la <em>rédaction.</em></>), body: tr('Tidy wording without inventing anything.', 'Soigne la formulation sans rien inventer.') },
   { id: 'backups', name: tr('backups', 'sauvegardes'), label: tr(['BACKUPS'], ['COPIES']), color: NAVY, ink: WHITE, size: 'std', pos: [1000, 592, 28], rot: [0.22, -0.4, -0.4],
-    eyebrow: tr('06 / BACKUPS', '06 / SAUVEGARDES'), title: tr(<>Safe <em>backups.</em></>, <>Copies de <em>sûreté.</em></>), body: tr('Export and restore your data as JSON.', 'Exportez et restaurez vos données en JSON.') },
+    eyebrow: tr('06 / BACKUPS', '06 / SAUVEGARDES'), title: tr(<>Safe <em>backups.</em></>, <>Copies de <em>sûreté.</em></>), body: tr('Back up your CVs to a file and restore them.', 'Sauvegardez vos CV dans un fichier et restaurez-les.') },
 ];
 
 const DROPS: Drop[] = [

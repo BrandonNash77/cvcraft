@@ -1,6 +1,6 @@
 import { Copy, Download, Eye, FileJson, Pencil, Plus, Trash2, Upload } from 'lucide-react';
 import { useRef, useState, type ChangeEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import Modal from '../../components/common/Modal';
 import ExportDialog from '../../components/editor/ExportDialog';
 import PdfPreview from '../../components/preview/PdfPreview';
@@ -8,6 +8,7 @@ import Thumbnail from '../../components/preview/Thumbnail';
 import { tr } from '../../i18n';
 import { parseBackup, toBackup } from '../../services/backup';
 import { saveFile } from '../../services/download';
+import { Avatar } from '../Authentication/shared';
 import { useAuth } from '../../store/useAuth';
 import { useStore } from '../../store/useStore';
 import { toast } from '../../store/useToast';
@@ -44,12 +45,17 @@ export default function Dashboard() {
         <h1>{tr('My CVs', 'Mes CV')}</h1>
         <div className="row">
           <input ref={file} type="file" accept="application/json,.json" hidden onChange={restore} />
-          <button className="btn" onClick={() => file.current?.click()}><Upload size={16} />{tr('Import JSON', 'Importer un JSON')}</button>
-          <button className="btn" disabled={!cvs.length} onClick={() => backup(cvs)}><FileJson size={16} />{tr('Export all', 'Tout exporter')}</button>
+          <button className="btn" onClick={() => file.current?.click()}><Upload size={16} />{tr('Restore backup', 'Restaurer')}</button>
+          <button className="btn" disabled={!cvs.length} onClick={() => backup(cvs)}><FileJson size={16} />{tr('Back up all', 'Tout sauvegarder')}</button>
           <button className="btn primary" onClick={() => { createCV(); navigate('/builder'); }}><Plus size={16} />{tr('New CV', 'Nouveau CV')}</button>
         </div>
       </div>
-      {!cvs.length && <div className="card empty"><h2 className="h3">{tr('No CVs yet', 'Aucun CV pour le moment')}</h2><p className="muted">{tr('Create your first CV or import a JSON backup.', 'Créez votre premier CV ou importez une sauvegarde JSON.')}</p></div>}
+      {user && <div className="card who profile">
+        <Avatar src={user.avatar} name={user.name || user.email} />
+        <p>{user.name && <><strong>{user.name}</strong><br /></>}<span className="muted">{user.email}</span></p>
+        <Link to="/login" className="btn">{tr('My account', 'Mon compte')}</Link>
+      </div>}
+      {!cvs.length && <div className="card empty"><h2 className="h3">{tr('No CVs yet', 'Aucun CV pour le moment')}</h2><p className="muted">{tr('Create your first CV or restore a backup.', 'Créez votre premier CV ou restaurez une sauvegarde.')}</p></div>}
       <div className="grid cards">
         {cvs.map((cv) => (
           <article key={cv.id} className="card">
@@ -62,7 +68,7 @@ export default function Dashboard() {
               <button className="icon-btn" title={tr('Download PDF', 'Télécharger le PDF')} aria-label={tr('Download PDF', 'Télécharger le PDF')} onClick={() => setDialog({ type: 'export', cv })}><Download size={16} /></button>
               <button className="icon-btn" title={tr('Rename', 'Renommer')} aria-label={tr('Rename', 'Renommer')} onClick={() => { setName(cv.name); setDialog({ type: 'rename', cv }); }}><Pencil size={16} /></button>
               <button className="icon-btn" title={tr('Duplicate', 'Dupliquer')} aria-label={tr('Duplicate', 'Dupliquer')} onClick={() => { duplicateCV(cv.id); toast(tr('CV duplicated', 'CV dupliqué')); }}><Copy size={16} /></button>
-              <button className="icon-btn" title={tr('Export JSON', 'Exporter en JSON')} aria-label={tr('Export JSON', 'Exporter en JSON')} onClick={() => backup([cv])}><FileJson size={16} /></button>
+              <button className="icon-btn" title={tr('Back up this CV', 'Sauvegarder ce CV')} aria-label={tr('Back up this CV', 'Sauvegarder ce CV')} onClick={() => backup([cv])}><FileJson size={16} /></button>
               <button className="icon-btn danger" title={tr('Delete', 'Supprimer')} aria-label={tr('Delete', 'Supprimer')} onClick={() => setDialog({ type: 'delete', cv })}><Trash2 size={16} /></button>
             </div>
           </article>

@@ -38,3 +38,10 @@ export const NotSetUp = ({ title }: { title: string }) => (
     <Link to="/builder" className="btn primary">{tr('Continue without an account', 'Continuer sans compte')}</Link>
   </Panel>
 );
+
+export const Avatar = ({ src, name }: { src: string; name: string }) => (
+  <span className="avatar" aria-hidden="true">
+    {(name.trim()[0] ?? '?').toUpperCase()}
+    {src && <img src={src} alt="" referrerPolicy="no-referrer" onError={(e) => e.currentTarget.remove()} />}
+  </span>
+);

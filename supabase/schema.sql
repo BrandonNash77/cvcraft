@@ -76,3 +76,61 @@ begin
 end $$;
 revoke all on function public.claim_email_send() from public, anon;
 grant execute on function public.claim_email_send() to authenticated;
+
+-- With "Confirm email" off, someone could open a password account with another person's address and wait.
+-- When the real owner signs in with Google or Facebook, that password and its sessions are removed.
+create or replace function public.secure_google_link() returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  if new.provider <> 'email' and exists (select 1 from auth.identities where user_id = new.user_id and provider = 'email') then
+    update auth.users set encrypted_password = null where id = new.user_id;
+    delete from auth.sessions where user_id = new.user_id;
+  end if;
+  return new;
+end $$;
+revoke all on function public.secure_google_link() from public, anon, authenticated;
+drop trigger if exists secure_google_link on auth.identities;
+create trigger secure_google_link after insert on auth.identities for each row execute function public.secure_google_link();
+
+-- One profile row per account, filled in from the sign-in provider.
+create table if not exists public.profiles (
+  id         uuid primary key references auth.users on delete cascade,
+  email      text,
+  full_name  text,
+  avatar_url text,
+  provider   text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+alter table public.profiles enable row level security;
+revoke all on public.profiles from anon, authenticated;
+grant select on public.profiles to authenticated;
+drop policy if exists "read own profile" on public.profiles;
+create policy "read own profile" on public.profiles for select to authenticated using ((select auth.uid()) = id);
+
+create or replace function public.save_profile() returns trigger language plpgsql security definer set search_path = '' as $$
+declare meta jsonb := coalesce(new.raw_user_meta_data, '{}'::jsonb);
+begin
+  insert into public.profiles (id, email, full_name, avatar_url, provider)
+  values (new.id, new.email, left(coalesce(meta->>'full_name', meta->>'name'), 200),
+          left(coalesce(meta->>'avatar_url', meta->>'picture'), 2000), new.raw_app_meta_data->>'provider')
+  on conflict (id) do update set email = excluded.email, full_name = excluded.full_name,
+    avatar_url = excluded.avatar_url, updated_at = now();
+  return new;
+end $$;
+revoke all on function public.save_profile() from public, anon, authenticated;
+drop trigger if exists save_profile on auth.users;
+create trigger save_profile after insert or update of email, raw_user_meta_data on auth.users for each row execute function public.save_profile();
+
+insert into public.profiles (id, email, full_name, avatar_url, provider)
+select id, email, left(coalesce(raw_user_meta_data->>'full_name', raw_user_meta_data->>'name'), 200),
+       left(coalesce(raw_user_meta_data->>'avatar_url', raw_user_meta_data->>'picture'), 2000), raw_app_meta_data->>'provider'
+from auth.users on conflict (id) do nothing;
+
+-- Lets people erase their own account. Profile, CVs and send records go with it.
+create or replace function public.delete_my_account() returns void language plpgsql security definer set search_path = '' as $$
+begin
+  if auth.uid() is null then raise exception 'Not signed in'; end if;
+  delete from auth.users where id = auth.uid();
+end $$;
+revoke all on function public.delete_my_account() from public, anon;
+grant execute on function public.delete_my_account() to authenticated;

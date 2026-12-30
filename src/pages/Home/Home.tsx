@@ -29,7 +29,7 @@ const content = () => ({
     [tr('Is my CV uploaded anywhere?', 'Mon CV est-il envoyé quelque part\u00a0?'), tr('Only if you sign in. Without an account it stays in your browser. Signed in, it is saved to your account, and a PDF you ask to receive is sent through our email service.', 'Seulement si vous vous connectez. Sans compte, il reste dans votre navigateur. Connecté, il est enregistré dans votre compte, et le PDF que vous demandez à recevoir passe par notre service d’e-mail.')],
     [tr('Are the CVs ATS-friendly?', 'Les CV sont-ils compatibles ATS\u00a0?'), tr('Templates marked ATS use one column and standard headings. No tool can promise how a specific employer system reads a file.', 'Les modèles marqués ATS utilisent une seule colonne et des titres standards. Aucun outil ne peut garantir la façon dont le logiciel d’un employeur lira un fichier.')],
     [tr('Can I use a photo?', 'Puis-je mettre une photo\u00a0?'), tr('Some templates support one. You can hide it at any time.', 'Certains modèles le permettent. Vous pouvez la masquer à tout moment.')],
-    [tr('What happens if I clear my browser?', 'Que se passe-t-il si je vide mon navigateur\u00a0?'), tr('Saved CVs are removed, so export a JSON backup from My CVs.', 'Les CV enregistrés sont supprimés\u00a0: exportez donc une sauvegarde JSON depuis «\u00a0Mes CV\u00a0».')],
+    [tr('What happens if I clear my browser?', 'Que se passe-t-il si je vide mon navigateur\u00a0?'), tr('CVs saved only in the browser are removed, so sign in or use Back up all in My CVs.', 'Les CV enregistrés seulement dans le navigateur sont supprimés\u00a0: connectez-vous ou utilisez «\u00a0Tout sauvegarder\u00a0» dans «\u00a0Mes CV\u00a0».')],
   ],
 });
 
@@ -87,7 +87,7 @@ export default function Home() {
       <footer className="footer">
         <div className="wrap row between">
           <span className="foot-brand"><img className="logo" src={logo} alt="" width={28} height={28} /><strong>CVCraft</strong> · {tr('CV and resume builder', 'Créateur de CV')}</span>
-          <span className="row"><Link to="/templates">{tr('Templates', 'Modèles')}</Link><Link to="/dashboard">{tr('My CVs', 'Mes CV')}</Link><Link to="/builder">{tr('Builder', 'Éditeur')}</Link></span>
+          <span className="row"><Link to="/templates">{tr('Templates', 'Modèles')}</Link><Link to="/dashboard">{tr('My CVs', 'Mes CV')}</Link><Link to="/builder">{tr('Builder', 'Éditeur')}</Link><a href="https://cvcraft-plum.vercel.app/privacy.html" target="_blank" rel="noreferrer">{tr('Privacy', 'Confidentialité')}</a></span>
         </div>
       </footer>
     </>
